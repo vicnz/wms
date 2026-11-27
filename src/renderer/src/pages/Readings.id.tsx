@@ -50,11 +50,17 @@ export const loader = async ({ params }) => {
 
   try {
     const result = await db.collection('readings').getOne(id, {
-      expand: 'accounts_via_user'
+      expand: 'bills_via_reading'
     })
-    // return result.items
+    if (!result) throw 'Empty Result'
+    const account = await db.collection('accounts').getList(1, 1, {
+      filter: `meter.id = '${result.meter}'`
+    })
+
     return {
-      data: result
+      data: result,
+      //@ts-ignore
+      account: account.items[0] || undefined
     }
   } catch (error) {
     console.log(error)
@@ -71,13 +77,14 @@ const formSchema = z.object({
   type: z.string(),
   from: z.date(),
   to: z.date(),
-  owner: z.string().optional()
+  owner: z.string().optional(),
+  account: z.string().optional()
 })
 
 type IFormSchema = z.infer<typeof formSchema>
 
 export default function ReadingsData() {
-  const { data } = useLoaderData<typeof loader>()
+  const { data, account } = useLoaderData<typeof loader>()
   const form = useForm<IFormSchema>({
     //@ts-ignore
     resolver: zodResolver(formSchema),
@@ -88,7 +95,8 @@ export default function ReadingsData() {
       meter: data?.meter,
       previous: data?.previous || 0,
       type: data?.type ?? 'manual',
-      value: data?.value
+      value: data?.value,
+      account: account?.id
     }
   })
 
@@ -158,9 +166,20 @@ export default function ReadingsData() {
     }
   }
 
-  useEffect(() => {
-    console.log(form.formState.errors)
-  }, [form.formState.errors])
+  async function generateInvoice() {
+    if (data && data.id && account && account.id) {
+      const confirmed = await confirm({
+        title: 'Generate An Invoice',
+        description: 'Proceed on generating an invoice for this reading item?'
+      })
+
+      if (confirmed === true) {
+        navigate(`/invoice/${data.id}/${account.id}`)
+      }
+    }
+    return
+  }
+
   return (
     <ProtectedRoute>
       {AlertDialogComponent}
@@ -201,12 +220,17 @@ export default function ReadingsData() {
                       name="meter"
                       render={({ field, fieldState }) => (
                         <Sheet>
-                          <SheetTrigger className="w-full" disabled={isDisabled}>
+                          <SheetTrigger
+                            className="w-full"
+                            disabled={data && data.id ? true : false}
+                          >
                             <Item
                               className={cn(
                                 'border border-muted-foreground border-dashed w-full',
                                 data && data.id ? 'bg-muted text-muted-foreground' : '',
-                                fieldState.invalid ? 'border border-destructive text-destructive' : ''
+                                fieldState.invalid
+                                  ? 'border border-destructive text-destructive'
+                                  : ''
                               )}
                             >
                               <ItemContent className="text-left">
@@ -234,21 +258,26 @@ export default function ReadingsData() {
                 {w_account && !data && (
                   <FetchRecentReading form={form as any} meter_no={w_account} />
                 )}
-                {
-                  data && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Generate New Billing</CardTitle>
-                        <CardDescription>Generate a billing for {' '}
-                          <span className="font-bold uppercase">{data.meter}</span>
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <Button className='w-full' variant={'outline'}>Generate Invoice</Button>
-                      </CardContent>
-                    </Card>
-                  )
-                }
+                {data && !(data.expand as any)?.bills_via_reading && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Generate New Billing</CardTitle>
+                      <CardDescription>
+                        Generate a billing for{' '}
+                        <span className="font-bold uppercase">{data.meter}</span>
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button
+                        className="w-full"
+                        variant={'outline'}
+                        onClick={() => generateInvoice()}
+                      >
+                        Generate Invoice
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
               <div className="flex flex-col gap-2">
                 <Card>
@@ -264,7 +293,7 @@ export default function ReadingsData() {
                           <DatePicker
                             selectedDate={field.value || undefined}
                             onSelectedDate={(val) => field.onChange(val)}
-                            disabled={isDisabled || field.disabled}
+                            disabled={field.disabled}
                           />
                         </Field>
                       )}
@@ -280,7 +309,7 @@ export default function ReadingsData() {
                             defaultValue="manual"
                             value={field.value}
                             onValueChange={(val) => field.onChange(val)}
-                            disabled={field.disabled || isDisabled}
+                            disabled={field.disabled}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Type of Reading " />
@@ -305,7 +334,7 @@ export default function ReadingsData() {
                             <DatePicker
                               selectedDate={field.value || undefined}
                               onSelectedDate={(val) => field.onChange(val)}
-                              disabled={field.disabled || isDisabled}
+                              disabled={field.disabled}
                             />
                           </Field>
                         )}
@@ -321,7 +350,7 @@ export default function ReadingsData() {
                             <DatePicker
                               selectedDate={field.value || undefined}
                               onSelectedDate={(val) => field.onChange(val)}
-                              disabled={field.disabled || isDisabled}
+                              disabled={field.disabled}
                             />
                           </Field>
                         )}
@@ -340,42 +369,36 @@ export default function ReadingsData() {
                               {...field}
                               value={field.value ?? 0}
                               type="number"
-                              disabled={field.disabled || isDisabled}
+                              disabled={field.disabled}
                             />
                           </Field>
                         )}
                       />
-                      {data && data.id ? (
-                        <Controller
-                          control={form.control}
-                          name="value"
-                          render={({ field, fieldState }) => (
-                            <Field data-invalid={fieldState.invalid}>
-                              <FieldLabel>Current Reading</FieldLabel>
-                              {/* @ts-ignore */}
-                              <Input
-                                {...field}
-                                disabled={false}
-                                type="number"
-                                className={cn(data ? 'border-2 border-blue-600' : '')}
-                              />
-                            </Field>
-                          )}
-                        />
-                      ) : (
-                        <Controller
-                          control={form.control}
-                          name="value"
-                          render={({ field, fieldState }) => (
-                            <Field data-invalid={fieldState.invalid}>
-                              <FieldLabel>Current Reading</FieldLabel>
-                              {/* @ts-ignore */}
-                              <Input {...field} type="number" />
-                            </Field>
-                          )}
-                        />
-                      )}
+                      <Controller
+                        control={form.control}
+                        name="value"
+                        render={({ field, fieldState }) => (
+                          <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel>Current Reading</FieldLabel>
+                            {/* @ts-ignore */}
+                            <Input
+                              {...field}
+                              disabled={field.disabled}
+                              type="number"
+                              className={cn(data ? 'border-2 border-blue-600' : '')}
+                            />
+                          </Field>
+                        )}
+                      />
                     </div>
+                    {data && (
+                      <span className="text-destructive text-xs leading-0">
+                        <span className="font-bold">Note:</span> If this reading is already assigned
+                        a bill then updating the values here may not reflect on it, as much as
+                        possible only edit the reading and date values if the reading is not yet
+                        billed
+                      </span>
+                    )}
                   </CardContent>
                   {data && (
                     <CardFooter>
@@ -460,6 +483,7 @@ function SelectMeter(props: { form: UseFormReturn<IFormSchema> }) {
               onClick={() => {
                 form.setValue('meter', item.expand?.meter.id)
                 form.setValue('owner', item.expand?.user?.name)
+                form.setValue('account', item.expand?.user?.id)
               }}
             >
               <ItemContent>

@@ -8,7 +8,7 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import pb from '@lib/db'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useLoaderData, useSearchParams } from 'react-router-dom'
+import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
   const url = new URL(request.url)
@@ -73,8 +73,10 @@ export default function RatesPage() {
               />
               <div className="flex-1"></div>
 
-              <Button variant={'outline'}>
-                <span>Add New Rate</span>
+              <Button variant={'outline'} asChild>
+                <Link to="/rate/new">
+                  <span>Add New Rate</span>
+                </Link>
               </Button>
             </>
           }

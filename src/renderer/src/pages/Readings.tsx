@@ -5,6 +5,12 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import db from '@lib/db'
 import { ChevronLeft, ChevronRight, PlusIcon, SheetIcon } from 'lucide-react'
 import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
@@ -39,7 +45,6 @@ export async function loader({ request }) {
     filter.push(`to >= '${date_to}'`)
   }
 
-
   try {
     const result = await client.collection('readings').getList(page, perPage, {
       filter: filter?.length > 1 ? filter?.join(' && ') : filter[0],
@@ -47,7 +52,6 @@ export async function loader({ request }) {
       sort: '-date',
       requestKey: null
     })
-
 
     // return result.items
     return {
@@ -92,10 +96,19 @@ export default function ReadingsPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
-                <Button variant="outline" disabled>
-                  <SheetIcon />
-                  <span>Import</span>
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant={'outline'}>
+                      <SheetIcon />
+                      <span>Manual Entry</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuItem>Import List</DropdownMenuItem>
+                    <DropdownMenuItem>Export</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <Button asChild variant={'outline'}>
                   <Link to="/reading/new">
                     <PlusIcon /> New Reading

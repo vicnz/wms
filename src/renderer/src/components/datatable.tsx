@@ -3,12 +3,12 @@
 import { useTable, type ColumnDef, type RowData } from '@tanstack/react-table'
 
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from '@/components/ui/table'
 
 import { features, type DataTableFeatures } from './datatable-features'
@@ -26,7 +26,7 @@ export function DataTable<TData extends RowData>({ columns, data }: DataTablePro
   })
 
   return (
-    <div className="overflow-hidden rounded-md border">
+    <div className="overflow-hidden rounded-md border bg-white">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

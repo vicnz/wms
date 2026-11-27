@@ -11,7 +11,7 @@ export default function Layout(
   return (
     <SidebarProvider>
       {Sidebar}
-      <SidebarInset>
+      <SidebarInset className='bg-primary/5'>
         <div className="p-2 flex items-center gap-1">
           <SidebarTrigger />
           {Header}

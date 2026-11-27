@@ -13,6 +13,7 @@ import Payment, { loader as getPayments } from './pages/Payment'
 import BillingSingle, { loader as getBilling } from './pages/Billing.id'
 import Rates, { loader as getRates } from './pages/Rates'
 import RateSingle, { loader as getRate } from './pages/Rates.id'
+import Invoice, { loader as getInvoice } from './pages/Invoice'
 import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
 import RootErrorBoundary from './components/error-boundary'
@@ -102,6 +103,12 @@ export default function AppRouterManager() {
               path="/rate/:id"
               element={<RateSingle />}
               loader={getRate}
+              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+            />
+            <Route
+              path="/invoice/:reading/:account"
+              element={<Invoice />}
+              loader={getInvoice}
               hydrateFallbackElement={<SkeletonShimmer type="table" />}
             />
             <Route path="*" element={<PageNotFound />} />

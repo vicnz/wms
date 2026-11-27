@@ -1,8 +1,8 @@
 import dotenv from 'dotenv'
-import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, Tray } from 'electron'
 import path, { join } from 'path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
-import icon from '../../resources/icon.png?asset'
+import icon from '../../resources/favicon.ico?asset'
 import { registerRoute } from '../lib/electron-router-dom'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
@@ -85,7 +85,7 @@ function createWindow(): void {
     height: 670,
     show: false,
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
+    ...(process.platform === 'linux' ? { icon } : { icon }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
@@ -165,6 +165,7 @@ if (hasSingleInstanceLock) {
   app.quit()
 }
 
+let tray: Tray | null = null;
 
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return
@@ -179,6 +180,7 @@ app.whenReady().then(async () => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
+  //setup logo
   await startPocketBase();
   createWindow()
 

@@ -6,8 +6,8 @@ import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import db from '@lib/db'
-import { ChevronLeft, ChevronRight, PlusIcon, SheetIcon } from 'lucide-react'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, SheetIcon } from 'lucide-react'
+import { useLoaderData, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
   const client = db.getInstance()
@@ -81,11 +81,7 @@ export default function BillingPage() {
                   <SheetIcon />
                   <span>Import</span>
                 </Button>
-                <Button asChild variant={'outline'}>
-                  <Link to="/">
-                    <PlusIcon /> New Record
-                  </Link>
-                </Button>
+               
               </>
             }
           >

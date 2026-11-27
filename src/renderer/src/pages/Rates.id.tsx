@@ -6,7 +6,14 @@ import pb from '@lib/db'
 import { Button } from '@/components/ui/button'
 import { SaveIcon, TrashIcon } from 'lucide-react'
 import { PageBreadcrumb } from '@/components/breadcrumb'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card'
 import z from 'zod'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,11 +23,11 @@ import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import db from '@lib/db'
 import { toast } from 'react-toastify'
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -39,7 +46,7 @@ export const loader = async ({ params }) => {
     // return result.items
     let valuesCleaned: { value: number; cost: number }[] = []
     if (result.values) {
-      valuesCleaned = (result.values as any)?.map((item) => ({ value: item[0], cost: [1] }))
+      valuesCleaned = (result.values as any)?.map((item) => ({ value: item[0], cost: item[1] }))
     }
     return {
       data: {
@@ -55,11 +62,27 @@ export const loader = async ({ params }) => {
 }
 
 const formSchema = z.object({
-  category: z.string().optional(),
   type: z.string(),
+  category: z.string().optional(),
   group: z.string().optional(),
   description: z.string().optional(),
-  values: z.array(z.object({ value: z.coerce.number(), cost: z.coerce.number() }))
+  values: z
+    .array(z.object({ value: z.coerce.number(), cost: z.coerce.number() }))
+    .min(1)
+    .superRefine((values, ctx) => {
+      for (let i = 1; i < values.length; i++) {
+        if (values[i].value < values[i - 1].value) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [i, 'value'],
+            message: `Value must be greater than or equal to the previous value (${values[i - 1].value})`
+          })
+          toast.warning("New value or cost must not be less than the previous entry", {
+            position: 'bottom-center'
+          })
+        }
+      }
+    })
 })
 
 type IFormSchema = z.infer<typeof formSchema>
@@ -95,41 +118,33 @@ export default function RatesItem() {
 
     if (confirmed === true) {
       const client = db.getInstance()
-      //   try {
-      //     if (registration && !data) {
-      //       const random_password = nanoid(10)
-      //       await client.collection('consessioners').create({
-      //         email: values.email?.trim(),
-      //         name: values?.name?.trim(),
-      //         emailVisibility: true,
-      //         password: random_password,
-      //         passwordConfirm: random_password
-      //       })
-
-      //       confirm({
-      //         title: 'Registered Successfully',
-      //         description: `New concessioner was created, this generated password will be used by the concessioner when he/she login to the bill viewer\n[${random_password}]`
-      //       })
-      //       navigate(-1) //go back to screen
-      //     } else {
-      //       await client.collection('consessioners').update(data?.id!, {
-      //         email: values.email?.trim(),
-      //         name: values?.name?.trim()
-      //       })
-      //       confirm({
-      //         title: 'Updated Successfully',
-      //         description: `Concessioner details was update`
-      //       })
-      //     }
-      //   } catch (error) {
-      //     console.log(error)
-
-      //     toast('Server Error', {
-      //       type: 'error',
-      //       position: 'top-center'
-      //     })
-      //     return
-      //   }
+      try {
+        if (!data) {
+          await client.collection('rates').create({
+            type: values.type,
+            category: values.category,
+            group: values.group,
+            description: values?.description?.trim(),
+            values: values.values?.map((item) => [item.value, item.cost])
+          })
+        } else {
+          await client.collection('rates').update(data.id, {
+            type: values.type,
+            category: values.category,
+            group: values.group,
+            description: values?.description?.trim(),
+            values: values.values?.map((item) => [item.value, item.cost])
+          })
+        }
+        navigate(-1)
+      } catch (error) {
+        console.log(error)
+        toast('Server Error', {
+          type: 'error',
+          position: 'top-center'
+        })
+        return
+      }
     }
   }
 
@@ -180,7 +195,11 @@ export default function RatesItem() {
                 />
 
                 <div className="flex-1"></div>
-                <Button variant={'default'} className="rounded-lg">
+                <Button
+                  variant={'default'}
+                  className="rounded-lg"
+                  onClick={() => form.handleSubmit(onSave as any)()}
+                >
                   <SaveIcon />
                   <span>Save</span>
                 </Button>
@@ -192,11 +211,11 @@ export default function RatesItem() {
             }
           >
             <div className="px-6 py-4 space-y-2">
-              <div className="flex gap-2 items-start">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_minmax(400px,auto)]">
                 <div className="flex flex-col flex-1">
-                  <Card>
+                  <Card className='sticky top-[1rem]'>
                     <CardHeader>
-                      <CardTitle>Rate Details</CardTitle>
+                      <CardTitle>Water Rate Charge</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <Controller
@@ -205,7 +224,7 @@ export default function RatesItem() {
                         render={({ field, fieldState }) => (
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>Category</FieldLabel>
-                            <Select {...field} onOpenChange={(val) => field.onChange(val)}>
+                            <Select {...field} onValueChange={(val) => field.onChange(val)}>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select Category" />
                               </SelectTrigger>
@@ -223,7 +242,7 @@ export default function RatesItem() {
                         render={({ field, fieldState }) => (
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>Type</FieldLabel>
-                            <Select {...field} onOpenChange={(val) => field.onChange(val)}>
+                            <Select {...field} onValueChange={(val) => field.onChange(val)}>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select Type" />
                               </SelectTrigger>
@@ -243,7 +262,7 @@ export default function RatesItem() {
                         render={({ field, fieldState }) => (
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>Group</FieldLabel>
-                            <Select {...field} onOpenChange={(val) => field.onChange(val)}>
+                            <Select {...field} onValueChange={(val) => field.onChange(val)}>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select Group" />
                               </SelectTrigger>
@@ -266,14 +285,25 @@ export default function RatesItem() {
                         )}
                       />
                     </CardContent>
+                    {data && (
+                      <CardFooter>
+                        <Button className="w-full" variant="destructive" onClick={() => onDelete()}>
+                          Delete Rate
+                        </Button>
+                      </CardFooter>
+                    )}
                   </Card>
                 </div>
-                <div className="flex flex-col w-[350px] gap-2">
+                <div className="flex flex-col gap-2">
                   <Card>
                     <CardHeader>
                       <CardTitle>Rate Values</CardTitle>
+                      <CardDescription>
+                        Rate values are the quantity/measurement compared against the consumption
+                        amount in cost
+                      </CardDescription>
                     </CardHeader>
-                    <CardContent className='space-y-2'>
+                    <CardContent className="space-y-2">
                       {fieldValues.fields?.map((item, idx) => (
                         <div className="flex gap-2 items-center">
                           <Controller

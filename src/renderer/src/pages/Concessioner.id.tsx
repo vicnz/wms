@@ -193,7 +193,7 @@ export default function ConcessionerItem() {
                         render={({ field, fieldState }) => (
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>Email</FieldLabel>
-                            <Input {...field} placeholder="User email" />
+                            <Input {...field} placeholder="User email" type="email" />
                           </Field>
                         )}
                       />

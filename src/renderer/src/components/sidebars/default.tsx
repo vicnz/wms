@@ -6,7 +6,8 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem
+  SidebarMenuItem,
+  SidebarSeparator
 } from '@/components/ui/sidebar'
 import { useAuth } from '@/context/AuthContext'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
@@ -35,6 +36,9 @@ const navigation = [
     icon: UserIcon
   },
   {
+    separator: true
+  },
+  {
     url: '/readings',
     label: 'Readings',
     icon: GaugeIcon
@@ -48,6 +52,9 @@ const navigation = [
     url: '/payments',
     label: 'Payment',
     icon: CoinsIcon
+  },
+  {
+    separator: true
   },
   {
     url: '/rates',
@@ -94,7 +101,7 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className=''>
+          <SidebarGroup className="gap-1">
             <SidebarMenuItem
               className={cn(location.pathname === '/' ? 'bg-accent rounded-md' : '')}
             >
@@ -105,23 +112,28 @@ export function AppSidebar() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            {navigation.map((item, idx) => (
-              <SidebarMenuItem
-                key={idx}
-                className={cn(
-                  location.pathname.length > 1 && location.pathname.startsWith(item.url)
-                    ? 'bg-accent rounded-md'
-                    : ''
-                )}
-              >
-                <SidebarMenuButton asChild>
-                  <Link to={item.url}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+            {navigation.map((item, idx) => {
+              if (item?.separator == true) {
+                return <SidebarSeparator className='bg-primary'/>
+              }
+              return (
+                <SidebarMenuItem
+                  key={idx}
+                  className={cn(
+                    location.pathname.length > 1 && location.pathname.startsWith(item.url!)
+                      ? 'bg-primary text-primary-foreground rounded-md'
+                      : ''
+                  )}
+                >
+                  <SidebarMenuButton asChild>
+                    <Link to={item.url!}>
+                      {item.icon && <item.icon />}
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
+            })}
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>

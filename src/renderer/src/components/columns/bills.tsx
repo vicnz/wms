@@ -1,9 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table'
 import { type DataTableFeatures } from '@/components/datatable-features'
 import { CollectionRecords } from '@lib/db.types'
-import { Button } from '../ui/button'
-import { ArrowUpRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { format, isPast } from 'date-fns'
 import { convertToCurrency } from '@lib/formatters'
 import { cn } from 'cn'
@@ -81,25 +78,27 @@ export const BillsColumns = columnHelper.columns([
   columnHelper.display({
     id: 'payed',
     header: 'Payed',
-    cell: ({row}) => {
-       const payments = row.original.expand?.payments_via_bill;
-       if(payments && payments?.length > 0 ) {
-        return <span className='text-green-600'>SETTLED</span>
+    cell: ({ row }) => {
+      const payments = row.original.expand?.payments_via_bill
+      if (payments && payments?.length > 0) {
+        return <span className="text-green-600">SETTLED</span>
       }
-      return <span className='text-gray-600'>UNSETTLED</span>
+      return <span className="text-gray-600">UNSETTLED</span>
     }
   }),
-  columnHelper.display({
-    id: 'sub_action',
-    cell: ({ row }) => {
-      return (
-        <Button asChild variant={'link'}>
-          <Link to={`/billing/${row.original.id}`}>
-            Details
-            <ArrowUpRight />
-          </Link>
-        </Button>
-      )
-    }
-  })
+  // columnHelper.display({
+  //   id: 'sub_action',
+  //   cell: ({ row }) => {
+  //     return (
+  //       <Button asChild variant={'link'}>
+  //         <Link
+  //           to={`/billing/${row.original.id}${row.original.reading ? `?reading=${row.original.reading}` : ''}`}
+  //         >
+  //           Details
+  //           <ArrowUpRight />
+  //         </Link>
+  //       </Button>
+  //     )
+  //   }
+  // })
 ])

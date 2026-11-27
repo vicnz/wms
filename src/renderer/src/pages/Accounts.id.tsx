@@ -269,16 +269,17 @@ export default function AccountsItem() {
                       <div className="text-2xl uppercase font-bold">
                         {/* @ts-ignore */}
                         {data?.expand?.meter?.serialno || 'No Meter'}
-                        <Button variant={'link'} className=" inline-block" size="sm">
+                        <Button asChild variant={'link'} size="sm">
                           <Link
                             // @ts-ignore
                             to={`/readings?meter=${encodeURIComponent(data?.expand.meter?.id)}`}
                           >
                             Readings
+                            <ArrowUpRight/>
                           </Link>
                         </Button>
                       </div>
-                      <div className="text-sm text-muted-foreground">
+                      <div className="text-sm text-muted-foreground capitalize">
                         {/* @ts-ignore */}
                         {data?.expand?.meter?.type || 'No meter yet created for this account'}
                       </div>
