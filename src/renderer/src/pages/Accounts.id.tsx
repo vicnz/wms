@@ -148,7 +148,7 @@ export default function AccountsItem() {
           type: save.type
         })
         revalidator.revalidate()
-        navigate(-1);
+        navigate(-1)
       } catch (error) {
         console.log(error)
         console.error('server error')
@@ -188,7 +188,7 @@ export default function AccountsItem() {
           type: save.type
         })
         revalidator.revalidate()
-        navigate(-1);
+        navigate(-1)
         return
       } catch (error) {
         console.log(error)
@@ -245,7 +245,7 @@ export default function AccountsItem() {
                       <CardDescription>Customer</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold">
+                      <div className="text-2xl font-bold text-primary">
                         {/* @ts-ignore */}
                         {data?.expand?.user?.name || 'Select A Customer First'}
                       </div>
@@ -257,31 +257,33 @@ export default function AccountsItem() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardDescription>Meter No.</CardDescription>
+                      <CardDescription>Meter Details</CardDescription>
                       <CardAction>
-                        <div className="text-sm text-blue-600 capitalize">
+                        <div className="text-xs capitalize">
                           {/* @ts-ignore */}
                           {data?.expand?.meter?.status}
                         </div>
                       </CardAction>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl uppercase font-bold">
-                        {/* @ts-ignore */}
-                        {data?.expand?.meter?.serialno || 'No Meter'}
+                      <div className="text-2xl font-bold">
+                        <span className='uppercase text-primary'>
+                          {/* @ts-ignore */}
+                          {data?.expand?.meter?.serialno || 'No Meter'}
+                        </span>
                         <Button asChild variant={'link'} size="sm">
                           <Link
                             // @ts-ignore
                             to={`/readings?meter=${encodeURIComponent(data?.expand.meter?.id)}`}
                           >
                             Readings
-                            <ArrowUpRight/>
+                            <ArrowUpRight />
                           </Link>
                         </Button>
                       </div>
-                      <div className="text-sm text-muted-foreground capitalize">
+                      <div className="text-sm capitalize bg-primary w-fit px-2.5 py-1 rounded-full text-primary-foreground">
                         {/* @ts-ignore */}
-                        {data?.expand?.meter?.type || 'No meter yet created for this account'}
+                        {data?.expand?.meter?.type || 'Register A Meter'}
                       </div>
                     </CardContent>
                   </Card>
@@ -748,7 +750,7 @@ function RenderLatestBills(props: { id: string }) {
         <CardTitle>Latest Bills</CardTitle>
         <CardAction>
           <Button asChild variant="link" size="xs">
-            <Link to={`/billings?id=${id}`}>
+            <Link to={`/billings?account=${id}`}>
               View All <ArrowUpRight />
             </Link>
           </Button>

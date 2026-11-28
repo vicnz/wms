@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import { format } from 'date-fns'
 import { Calendar as CalendarIcon } from 'lucide-react'
 
@@ -10,12 +9,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 type DatePickerProps = {
     selectedDate: Date | undefined
-    onSelectedDate: (value: Date) => void
+    onSelectedDate: (value: Date | undefined) => void
     disabled?: boolean
   }
 
 export function DatePicker(props: DatePickerProps) {
-  const [date, setDate] = React.useState<Date | undefined>(props.selectedDate)
+  const {selectedDate: date, onSelectedDate: setDate, disabled} = props;
 
   return (
     <Popover>
@@ -24,7 +23,7 @@ export function DatePicker(props: DatePickerProps) {
           variant="outline"
           data-empty={!date}
           className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
-          disabled={props.disabled}
+          disabled={disabled}
         >
           <CalendarIcon />
           {date ? format(date, 'PPP') : <span>Pick a date</span>}
@@ -34,7 +33,6 @@ export function DatePicker(props: DatePickerProps) {
         <Calendar
           selected={date}
           onSelect={(val) => {
-            if (props.onSelectedDate) props.onSelectedDate(val as any)
             setDate(val)
           }}
           mode="single"

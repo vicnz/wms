@@ -13,6 +13,8 @@ export async function loader({ request }) {
   const client = db.getInstance()
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
+  const account = url.searchParams.get('account')
+
   const readingRef = url.searchParams.get('reading')
 
   //pagination
@@ -22,10 +24,14 @@ export async function loader({ request }) {
   const filter: string[] = []
 
   if (id) {
-    filter.push(`account = '${id}'`)
+    filter.push(`id = '${id}'`)
   }
   
-  if(readingRef){
+  if (account) {
+    filter.push(`account = '${account}'`)
+  }
+
+  if (readingRef) {
     filter.push(`reading = '${readingRef}'`)
   }
 
@@ -52,7 +58,7 @@ export async function loader({ request }) {
 }
 
 export default function BillingPage() {
-  const { items, page,  totalPages } = useLoaderData<typeof loader>()
+  const { items, page, totalPages } = useLoaderData<typeof loader>()
 
   const [_, setSearchParams] = useSearchParams()
 
@@ -81,7 +87,6 @@ export default function BillingPage() {
                   <SheetIcon />
                   <span>Import</span>
                 </Button>
-               
               </>
             }
           >

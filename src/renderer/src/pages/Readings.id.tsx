@@ -4,7 +4,7 @@ import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, SaveIcon, SearchIcon } from 'lucide-react'
-import { useLoaderData, useNavigate } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import pb from '@lib/db'
 import { useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react'
 import { Controller, useForm, UseFormReturn } from 'react-hook-form'
@@ -37,6 +37,8 @@ import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { DatePicker } from '@/components/ui/date-picker'
 import { cn } from 'cn'
 import { toast } from 'react-toastify'
+import { convertToCurrency } from '@lib/formatters'
+import { format } from 'date-fns'
 
 export const loader = async ({ params }) => {
   const db = pb.getInstance()
@@ -85,6 +87,13 @@ type IFormSchema = z.infer<typeof formSchema>
 
 export default function ReadingsData() {
   const { data, account } = useLoaderData<typeof loader>()
+  
+  const billIssued = useMemo(() => {
+    const expandValues: CollectionRecords['bills'] | null | undefined =
+      (data?.expand as any)?.bills_via_reading || null
+    return !expandValues ? false : true
+  }, [])
+
   const form = useForm<IFormSchema>({
     //@ts-ignore
     resolver: zodResolver(formSchema),
@@ -97,12 +106,9 @@ export default function ReadingsData() {
       type: data?.type ?? 'manual',
       value: data?.value,
       account: account?.id
-    }
+    },
+    disabled: billIssued
   })
-
-  const isDisabled = useMemo(() => {
-    return data && data.id ? true : false
-  }, [])
 
   const navigate = useNavigate()
   const { AlertDialogComponent, confirm } = useAlertDialog()
@@ -180,6 +186,8 @@ export default function ReadingsData() {
     return
   }
 
+  const bills: CollectionRecords['bills'][] = (data?.expand as any)?.bills_via_reading || null
+
   return (
     <ProtectedRoute>
       {AlertDialogComponent}
@@ -200,7 +208,7 @@ export default function ReadingsData() {
                 <SaveIcon />
                 <span>Save</span>
               </Button>
-              <Button variant={'outline'} onClick={() => navigate(-1)}>
+              <Button variant={'outline'} onClick={() => navigate('/readings')}>
                 <span>Cancel</span>
               </Button>
             </>
@@ -258,6 +266,34 @@ export default function ReadingsData() {
                 {w_account && !data && (
                   <FetchRecentReading form={form as any} meter_no={w_account} />
                 )}
+                {bills && (
+                  <>
+                    {bills?.map((item, idx) => (
+                      <Item key={idx} variant={'muted'}>
+                        <ItemContent>
+                          <ItemTitle className='text-xl font-bold'>
+                            {convertToCurrency(
+                              (item.base_charge ?? 0) +
+                                (item.consumption_charge ?? 0) +
+                                (item.tax ?? 0),
+                              'en',
+                              'PHP'
+                            )}
+                          </ItemTitle>
+                          <ItemDescription>Due: {format(new Date(item.due!), 'MMMM dd, yyyy')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                          <Button asChild variant={'link'} size='xs'>
+                            <Link to={`/billings?reading=${item.reading}`}>
+                              <span>Details</span>
+                              <ArrowUpRight/>
+                            </Link>
+                          </Button>
+                        </ItemActions>
+                      </Item>
+                    ))}
+                  </>
+                )}
                 {data && !(data.expand as any)?.bills_via_reading && (
                   <Card>
                     <CardHeader>
@@ -289,7 +325,6 @@ export default function ReadingsData() {
                         <Field data-invalid={fieldState.invalid}>
                           <FieldLabel>Date</FieldLabel>
                           {/* @ts-ignore */}
-                          {/* <Input {...field} type="date" /> */}
                           <DatePicker
                             selectedDate={field.value || undefined}
                             onSelectedDate={(val) => field.onChange(val)}
@@ -385,20 +420,11 @@ export default function ReadingsData() {
                               {...field}
                               disabled={field.disabled}
                               type="number"
-                              className={cn(data ? 'border-2 border-blue-600' : '')}
                             />
                           </Field>
                         )}
                       />
                     </div>
-                    {data && (
-                      <span className="text-destructive text-xs leading-0">
-                        <span className="font-bold">Note:</span> If this reading is already assigned
-                        a bill then updating the values here may not reflect on it, as much as
-                        possible only edit the reading and date values if the reading is not yet
-                        billed
-                      </span>
-                    )}
                   </CardContent>
                   {data && (
                     <CardFooter>
@@ -406,6 +432,7 @@ export default function ReadingsData() {
                         variant={'destructive'}
                         className="w-full"
                         onClick={() => onDelete(data.id)}
+                        disabled={billIssued}
                       >
                         Delete Item
                       </Button>
@@ -531,6 +558,7 @@ function FetchRecentReading(props: { form: UseFormReturn<IFormSchema>; meter_no:
         const item = result?.items[0] || undefined
         if (item) {
           form.setValue('previous', item.value)
+          form.setValue('from', new Date(item.to))
         } else {
           form.setValue('previous', 0)
         }
@@ -558,7 +586,7 @@ function FetchRecentReading(props: { form: UseFormReturn<IFormSchema>; meter_no:
           <ItemDescription>{reading[0].value}</ItemDescription>
         </ItemContent>
         <ItemActions>
-          {reading[0].expand?.bills_via_reading && <span>Has Bill Record</span>}
+          {reading[0].expand?.bills_via_reading && <span>Existing Bill</span>}
         </ItemActions>
       </Item>
     </>

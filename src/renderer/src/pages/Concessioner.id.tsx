@@ -91,7 +91,7 @@ export default function ConcessionerItem() {
             name: values?.name?.trim(),
             emailVisibility: true,
             password: random_password,
-            passwordConfirm: random_password,
+            passwordConfirm: random_password
           })
 
           confirm({
@@ -235,17 +235,17 @@ export default function ConcessionerItem() {
                       {(data?.expand as any)?.accounts_via_user ? (
                         <>
                           {(data?.expand as any)?.accounts_via_user?.map((item, idx) => (
-                            <Item key={idx} className="p-2">
+                            <Item key={idx} className="p-2" variant={'outline'}>
                               <ItemContent>
-                                <ItemTitle>{item.account_no}</ItemTitle>
-                                <ItemDescription className="capitalize">
+                                <ItemTitle className="text-xs">{item.account_no}</ItemTitle>
+                                <ItemDescription className="capitalize text-xs">
                                   {item?.type}
                                 </ItemDescription>
                               </ItemContent>
                               <ItemActions>
-                                <Button asChild variant={'link'}>
+                                <Button asChild variant={'link'} size="xs">
                                   <Link to={`/account/${item?.id}`}>
-                                    Details
+                                    View
                                     <ArrowUpRight />
                                   </Link>
                                 </Button>

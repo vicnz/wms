@@ -4,6 +4,9 @@ import { CollectionRecords } from '@lib/db.types'
 import { format, isPast } from 'date-fns'
 import { convertToCurrency } from '@lib/formatters'
 import { cn } from 'cn'
+import { Button } from '../ui/button'
+import { CheckCheckIcon, HandCoins } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 type BillsCols = CollectionRecords['bills'] & {
   expand: {
@@ -86,19 +89,23 @@ export const BillsColumns = columnHelper.columns([
       return <span className="text-gray-600">UNSETTLED</span>
     }
   }),
-  // columnHelper.display({
-  //   id: 'sub_action',
-  //   cell: ({ row }) => {
-  //     return (
-  //       <Button asChild variant={'link'}>
-  //         <Link
-  //           to={`/billing/${row.original.id}${row.original.reading ? `?reading=${row.original.reading}` : ''}`}
-  //         >
-  //           Details
-  //           <ArrowUpRight />
-  //         </Link>
-  //       </Button>
-  //     )
-  //   }
-  // })
+  columnHelper.display({
+    id: 'sub_action',
+    cell: ({ row }) => {
+      const payments = row.original.expand?.payments_via_bill
+      const isSettled = payments && payments.length > 0 ? true : false
+      console.log(isSettled)
+      if (isSettled === true) {
+        return <CheckCheckIcon className='text-green-600'/>
+      }
+      return (
+        <Button asChild size="sm" >
+          <Link to={`/payment/new/${row.original.id}`}>
+            <HandCoins />
+            Pay Off
+          </Link>
+        </Button>
+      )
+    }
+  })
 ])

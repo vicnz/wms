@@ -11,8 +11,8 @@ export default function Layout(
   return (
     <SidebarProvider>
       {Sidebar}
-      <SidebarInset className='bg-primary/5'>
-        <div className="p-2 flex items-center gap-1">
+      <SidebarInset>
+        <div className="py-3 px-6 flex items-center gap-1">
           <SidebarTrigger />
           {Header}
         </div>

@@ -3,19 +3,33 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
-import { ArrowUpRight, SaveIcon } from 'lucide-react'
+import { ArrowUpRight, ListPlus, SaveIcon, TrashIcon } from 'lucide-react'
 import { Link, redirect, useLoaderData, useNavigate } from 'react-router-dom'
 import pb from '@lib/db'
 import z from 'zod'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel, FieldLegend } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { CollectionRecords } from '@lib/db.types'
 import { addDays } from 'date-fns'
+import { useMemo } from 'react'
+import { Separator } from '@/components/ui/separator'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { convertToCurrency } from '@lib/formatters'
+import { useAlertDialog } from '@/hooks/use-alert-dialog'
+import { toast } from 'react-toastify'
+import { CollectionRecords } from '@lib/db.types'
 
 export const loader = async ({ params }) => {
   const db = pb.getInstance()
@@ -23,14 +37,15 @@ export const loader = async ({ params }) => {
   const { account, reading } = params
 
   try {
-    const { expand, ...account_details } = await db.collection('accounts').getOne(account, {
+    const account_details = await db.collection('accounts').getOne(account, {
+      expand: 'user',
       requestKey: null
     })
-    const _expand = expand as { meter?: CollectionRecords['meters'] | null | undefined }
 
-    if (!_expand?.meter) {
-      throw Error('No Meter Data')
-    }
+    console.log(account_details)
+    const reading_details = await db.collection('readings').getOne(reading, {
+      requestKey: null
+    })
 
     const rates = await db.collection('rates').getFullList({
       filter: `type = '${account_details.type}'`,
@@ -41,9 +56,10 @@ export const loader = async ({ params }) => {
       data: {
         account,
         reading,
-        rates: rates,
-        payload: account_details,
+        rates,
         meter: account_details.meter,
+        account_details,
+        reading_details,
         consumption: rates.filter((item) => item.category === 'consumption'),
         other: rates.filter((item) => item.category !== 'consumption')
       }
@@ -83,6 +99,18 @@ type IFormSchema = z.infer<typeof formSchema>
 export default function GenerateInvoice() {
   const { data } = useLoaderData<typeof loader>()
   const navigate = useNavigate()
+  const { AlertDialogComponent, confirm } = useAlertDialog()
+
+  const defaultValues = useMemo(() => {
+    if (data?.reading_details && data.rates) {
+      const rateMap = data.rates[0].values
+      //compute the consumption value here
+      const readingValue = data?.reading_details.value
+      const cost = getCost(readingValue || 0, rateMap)
+      return cost || 0
+    }
+    return 0
+  }, [data.reading_details, data.rates])
 
   const form = useForm<IFormSchema>({
     //@ts-expect-error
@@ -92,14 +120,67 @@ export default function GenerateInvoice() {
       reading: data?.reading,
       tax: [],
       base_charge: 0,
-      consumption_charge: 0,
+      consumption_charge: defaultValues,
       date: new Date(Date.now()),
-      due: addDays(new Date(Date.now()), 15)
+      due: addDays(new Date(Date.now()), 15),
+      breakdown: [
+        {
+          name: 'Consumption',
+          value: defaultValues
+        }
+      ]
     }
   })
 
+  const fieldArray = useFieldArray({
+    control: form.control,
+    name: 'tax'
+  })
+
+  const w_tax = form.watch('tax')
+  const w_base = form.watch('base_charge')
+  const w_consumption = form.watch('consumption_charge')
+
+  const subTotal =
+    Number(w_base ?? 0) +
+    Number(w_consumption ?? 0) +
+    (w_tax ?? []).reduce((sum, tax) => sum + Number(tax.value ?? 0), 0)
+
+  async function onSave(values: IFormSchema) {
+    const confirmed = await confirm({
+      title: 'Create Bill',
+      description: `Create a bill for the reading #${data?.reading?.toUpperCase()} record`
+    })
+
+    if (!confirmed) {
+      return
+    }
+    try {
+      const client = pb.getInstance()
+      await client.collection('bills').create({
+        account: data.account,
+        reading: data.reading,
+        date: values.date,
+        due: values.due,
+        base_charge: values.base_charge,
+        consumption_charge: values.consumption_charge,
+        breakdown: [...values.breakdown, ...(values?.tax as any)],
+        tax: (w_tax ?? []).reduce((sum, tax) => sum + Number(tax.value ?? 0), 0) || 0
+      })
+      navigate(-1)
+    } catch (error) {
+      toast.error('Server Error Occured', {
+        position: 'top-center'
+      })
+    }
+  }
+
+  const owner: CollectionRecords['consessioners'] =
+    (data.account_details as any)?.expand?.user || null
+
   return (
     <ProtectedRoute>
+      {AlertDialogComponent}
       <div className="h-screen w-screen grid place-items-center">
         <Layout
           Sidebar={<AppSidebar />}
@@ -109,15 +190,15 @@ export default function GenerateInvoice() {
                 breadcrumb={[
                   { title: 'Dashboard', url: '/' },
                   { title: 'Billings', url: '/billings' },
-                  { title: 'Invoice', active: true }
+                  { title: 'Bill', active: true }
                 ]}
               />
               <div className="flex-1"></div>
-              <Button variant="outline" disabled>
+              <Button variant="outline" onClick={() => form.handleSubmit(onSave as any)()}>
                 <SaveIcon />
                 <span>Save</span>
               </Button>
-              <Button variant={'outline'} onClick={() => navigate(-1)}>
+              <Button variant={'outline'} onClick={() => navigate(`/reading/${data.reading}`)}>
                 <span>Cancel</span>
               </Button>
             </>
@@ -128,19 +209,23 @@ export default function GenerateInvoice() {
               <div className="flex flex-col gap-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Create Invoice</CardTitle>
-                    <CardDescription>Invoices are precalculated</CardDescription>
+                    <CardTitle>Create Bill</CardTitle>
+                    <CardDescription>
+                      Bill details for the reading #{data.reading?.toUpperCase()}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Item>
                       <ItemContent>
-                        <ItemTitle className="text-xl font-bold uppercase">
-                          #{data?.meter || data.reading}
+                        <ItemTitle className="text-lg font-bold uppercase">
+                          {owner?.name || data.meter}
                         </ItemTitle>
-                        <ItemDescription className="uppercase">{data?.account}</ItemDescription>
+                        <ItemDescription className="uppercase text-xs" title="Account Number">
+                          {data?.account}
+                        </ItemDescription>
                       </ItemContent>
                       <ItemActions>
-                        <Button asChild variant={'link'}>
+                        <Button asChild variant={'link'} size="xs">
                           <Link to={`/account/${data.account}`}>
                             <span>Account</span>
                             <ArrowUpRight />
@@ -148,6 +233,52 @@ export default function GenerateInvoice() {
                         </Button>
                       </ItemActions>
                     </Item>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Outline</CardTitle>
+                    <CardDescription>Outline the cost and </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Type</TableHead>
+                          <TableHead className="text-right">Cost</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell>Base Price</TableCell>
+                          <TableCell className="text-right">
+                            {convertToCurrency(w_base || 0, 'en', 'PHP')}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>Consumption</TableCell>
+                          <TableCell className="text-right">
+                            {convertToCurrency(w_consumption || 0, 'en', 'PHP')}
+                          </TableCell>
+                        </TableRow>
+                        {w_tax?.map((item, idx) => (
+                          <TableRow key={idx}>
+                            <TableCell>{item.name}</TableCell>
+                            <TableCell className="text-right">
+                              {convertToCurrency(item.value || 0, 'en', 'PHP')}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                      <TableFooter>
+                        <TableRow>
+                          <TableCell>Total</TableCell>
+                          <TableCell className="text-right">
+                            {convertToCurrency(subTotal || 0, 'en', 'PHP')}
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
                   </CardContent>
                 </Card>
               </div>
@@ -189,15 +320,78 @@ export default function GenerateInvoice() {
                             </Field>
                           )}
                         />
-                        <Field>
-                          <FieldLabel>Base Charge</FieldLabel>
-                          <Input type="number" defaultValue={0} />
-                        </Field>
-                        <Field>
-                          <FieldLabel>Consumption Charge</FieldLabel>
-                          <Input type="number" />
-                        </Field>
+                        <Controller
+                          control={form.control}
+                          name="base_charge"
+                          render={({ field, fieldState }) => (
+                            <Field data-invalid={fieldState.invalid}>
+                              <FieldLabel>Base Charge</FieldLabel>
+                              <Input {...field} type="number" defaultValue={0} />
+                            </Field>
+                          )}
+                        />
+                        <Controller
+                          control={form.control}
+                          name="consumption_charge"
+                          render={({ field, fieldState }) => (
+                            <Field data-invalid={fieldState.invalid}>
+                              <FieldLabel>Consumption Charge</FieldLabel>
+                              <Input {...field} type="number" />
+                            </Field>
+                          )}
+                        />
                       </div>
+                      <Separator />
+                      <FieldGroup>
+                        <FieldLegend>Other Tax & Expenses</FieldLegend>
+                        <div className="space-y-2">
+                          {fieldArray.fields.map((item, idx) => (
+                            <div className="flex gap-2 items-center" key={idx}>
+                              <Controller
+                                control={form.control}
+                                name={`tax.${idx}.name`}
+                                render={({ field, fieldState }) => (
+                                  <Field data-invalid={fieldState.invalid}>
+                                    <Input {...field} placeholder="Enter Name of Tax" />
+                                  </Field>
+                                )}
+                              />
+                              <Controller
+                                control={form.control}
+                                name={`tax.${idx}.value`}
+                                render={({ field, fieldState }) => (
+                                  <Field data-invalid={fieldState.invalid}>
+                                    <Input
+                                      {...field}
+                                      placeholder="Enter Cost of tax"
+                                      type="number"
+                                    />
+                                  </Field>
+                                )}
+                              />
+                              <Button
+                                variant={'ghost'}
+                                size="sm"
+                                onClick={() => fieldArray.remove(idx)}
+                              >
+                                <TrashIcon />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                        <Button
+                          variant={'outline'}
+                          onClick={() =>
+                            fieldArray.append({
+                              name: 'Tax',
+                              value: 0
+                            })
+                          }
+                        >
+                          <ListPlus />
+                          Add Tax
+                        </Button>
+                      </FieldGroup>
                     </div>
                   </CardContent>
                 </Card>
@@ -208,4 +402,19 @@ export default function GenerateInvoice() {
       </div>
     </ProtectedRoute>
   )
+}
+
+function getCost(value, tiersList = [[]]) {
+  if (value <= 0) {
+    return null // or throw an error / return default cost
+  }
+
+  // Sort ascending by threshold so tiers are evaluated in order
+  const sortedTiers = [...tiersList].sort((a, b) => a[0] - b[0])
+
+  // Finds the first bracket where `value` fits up to `maxValue`
+  const match = sortedTiers.find(([maxValue]) => value <= maxValue)
+
+  // Return the cost (second element), or fallback if value exceeds all tiers
+  return match ? match[1] : sortedTiers[sortedTiers.length - 1][1]
 }

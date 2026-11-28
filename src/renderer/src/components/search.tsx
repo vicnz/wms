@@ -22,7 +22,7 @@ export function LocalSearch(props: { placeholder?: string; children?: ReactNode 
 
   return (
     <div className="flex gap-2">
-      <InputGroup className="bg-background">
+      <InputGroup>
         <InputGroupInput
           value={_query}
           onChange={(ev) => onChangeText(ev.target.value)}

@@ -97,19 +97,18 @@ export default function ReadingsPage() {
                 />
                 <div className="flex-1"></div>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger asChild disabled>
                     <Button variant={'outline'}>
                       <SheetIcon />
-                      <span>Manual Entry</span>
+                      <span>File</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
-                    <DropdownMenuItem>Import List</DropdownMenuItem>
+                    <DropdownMenuItem>Import</DropdownMenuItem>
                     <DropdownMenuItem>Export</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-
-                <Button asChild variant={'outline'}>
+                <Button asChild >
                   <Link to="/reading/new">
                     <PlusIcon /> New Reading
                   </Link>

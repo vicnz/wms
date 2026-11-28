@@ -130,9 +130,10 @@ export type AccountsRecord<Tbilling_address = unknown, Tservice_address = unknow
 	user?: RecordIdString
 }
 
-export type BillsRecord = {
+export type BillsRecord<Tbreakdown = unknown> = {
 	account?: RecordIdString
 	base_charge?: number
+	breakdown?: null | Tbreakdown
 	consumption_charge?: number
 	created: IsoAutoDateString
 	date?: IsoDateString
@@ -256,7 +257,7 @@ export type OtpsResponse<Texpand = unknown> = Required<OtpsRecord> & BaseSystemF
 export type SuperusersResponse<Texpand = unknown> = Required<SuperusersRecord> & AuthSystemFields<Texpand>
 export type AccountBalancesResponse<Tremaining_balance = unknown, Ttotal_billed = unknown, Ttotal_paid = unknown, Texpand = unknown> = Required<AccountBalancesRecord<Tremaining_balance, Ttotal_billed, Ttotal_paid>> & BaseSystemFields<Texpand>
 export type AccountsResponse<Tbilling_address = unknown, Tservice_address = unknown, Texpand = unknown> = Required<AccountsRecord<Tbilling_address, Tservice_address>> & BaseSystemFields<Texpand>
-export type BillsResponse<Texpand = unknown> = Required<BillsRecord> & BaseSystemFields<Texpand>
+export type BillsResponse<Tbreakdown = unknown, Texpand = unknown> = Required<BillsRecord<Tbreakdown>> & BaseSystemFields<Texpand>
 export type BillsBalanceResponse<Toriginal_amount = unknown, Tremaining_bill_balance = unknown, Ttotal_paid_to_date = unknown, Texpand = unknown> = Required<BillsBalanceRecord<Toriginal_amount, Tremaining_bill_balance, Ttotal_paid_to_date>> & BaseSystemFields<Texpand>
 export type ConsessionersResponse<Texpand = unknown> = Required<ConsessionersRecord> & AuthSystemFields<Texpand>
 export type MetersResponse<Texpand = unknown> = Required<MetersRecord> & BaseSystemFields<Texpand>
