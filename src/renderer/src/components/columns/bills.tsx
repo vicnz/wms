@@ -96,10 +96,10 @@ export const BillsColumns = columnHelper.columns([
       const isSettled = payments && payments.length > 0 ? true : false
       console.log(isSettled)
       if (isSettled === true) {
-        return <CheckCheckIcon className='text-green-600'/>
+        return <CheckCheckIcon className="text-green-600" />
       }
       return (
-        <Button asChild size="sm" >
+        <Button asChild size="sm">
           <Link to={`/payment/new/${row.original.id}`}>
             <HandCoins />
             Pay Off

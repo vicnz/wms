@@ -62,7 +62,7 @@ export default function PaymentPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
-                <Button asChild >
+                <Button asChild>
                   <Link to="#">
                     <PhilippinePeso /> New Payment
                   </Link>

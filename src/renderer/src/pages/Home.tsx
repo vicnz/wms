@@ -9,7 +9,7 @@ export default function HomePage() {
       <div className="h-screen w-screen grid place-items-center">
         <Layout Sidebar={<AppSidebar />}>
           <div className="p-2">
-           <SkeletonShimmer type='table'/>
+            <SkeletonShimmer type="table" />
           </div>
         </Layout>
       </div>

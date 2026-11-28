@@ -87,7 +87,7 @@ type IFormSchema = z.infer<typeof formSchema>
 
 export default function ReadingsData() {
   const { data, account } = useLoaderData<typeof loader>()
-  
+
   const billIssued = useMemo(() => {
     const expandValues: CollectionRecords['bills'] | null | undefined =
       (data?.expand as any)?.bills_via_reading || null
@@ -226,7 +226,7 @@ export default function ReadingsData() {
                     <Controller
                       control={form.control}
                       name="meter"
-                      render={({ field, fieldState }) => (
+                      render={({ fieldState }) => (
                         <Sheet>
                           <SheetTrigger
                             className="w-full"
@@ -271,7 +271,7 @@ export default function ReadingsData() {
                     {bills?.map((item, idx) => (
                       <Item key={idx} variant={'muted'}>
                         <ItemContent>
-                          <ItemTitle className='text-xl font-bold'>
+                          <ItemTitle className="text-xl font-bold">
                             {convertToCurrency(
                               (item.base_charge ?? 0) +
                                 (item.consumption_charge ?? 0) +
@@ -280,13 +280,15 @@ export default function ReadingsData() {
                               'PHP'
                             )}
                           </ItemTitle>
-                          <ItemDescription>Due: {format(new Date(item.due!), 'MMMM dd, yyyy')}</ItemDescription>
+                          <ItemDescription>
+                            Due: {format(new Date(item.due!), 'MMMM dd, yyyy')}
+                          </ItemDescription>
                         </ItemContent>
                         <ItemActions>
-                          <Button asChild variant={'link'} size='xs'>
+                          <Button asChild variant={'link'} size="xs">
                             <Link to={`/billings?reading=${item.reading}`}>
                               <span>Details</span>
-                              <ArrowUpRight/>
+                              <ArrowUpRight />
                             </Link>
                           </Button>
                         </ItemActions>
@@ -416,11 +418,7 @@ export default function ReadingsData() {
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>Current Reading</FieldLabel>
                             {/* @ts-ignore */}
-                            <Input
-                              {...field}
-                              disabled={field.disabled}
-                              type="number"
-                            />
+                            <Input {...field} disabled={field.disabled} type="number" />
                           </Field>
                         )}
                       />

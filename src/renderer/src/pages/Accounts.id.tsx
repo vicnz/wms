@@ -267,7 +267,7 @@ export default function AccountsItem() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold">
-                        <span className='uppercase text-primary'>
+                        <span className="uppercase text-primary">
                           {/* @ts-ignore */}
                           {data?.expand?.meter?.serialno || 'No Meter'}
                         </span>
@@ -405,7 +405,9 @@ export default function AccountsItem() {
                                 {address && (
                                   <datalist id="district">
                                     {address?.map((item, idx) => (
-                                      <option value={item?.label}>{item.label}</option>
+                                      <option key={idx} value={item?.label}>
+                                        {item.label}
+                                      </option>
                                     ))}
                                   </datalist>
                                 )}
@@ -491,7 +493,9 @@ export default function AccountsItem() {
                                     {address && (
                                       <datalist id="district">
                                         {address?.map((item, idx) => (
-                                          <option value={item?.label}>{item.label}</option>
+                                          <option key={idx} value={item?.label}>
+                                            {item.label}
+                                          </option>
                                         ))}
                                       </datalist>
                                     )}

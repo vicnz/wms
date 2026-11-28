@@ -108,7 +108,7 @@ export default function ReadingsPage() {
                     <DropdownMenuItem>Export</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Button asChild >
+                <Button asChild>
                   <Link to="/reading/new">
                     <PlusIcon /> New Reading
                   </Link>

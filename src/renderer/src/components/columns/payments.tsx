@@ -36,7 +36,7 @@ export const PaymentColumns = columnHelper.columns([
 
   columnHelper.display({
     id: 'sub_action',
-    cell: ({row}) => {
+    cell: ({ row }) => {
       return (
         <Button asChild size="sm">
           <Link to={`/payment/${row.original.id}/single`}>

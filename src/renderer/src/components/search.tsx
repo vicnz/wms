@@ -1,7 +1,7 @@
-import { SearchIcon } from 'lucide-react';
-import { InputGroup, InputGroupAddon, InputGroupInput } from './ui/input-group';
-import { ReactNode, useDeferredValue, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { SearchIcon } from 'lucide-react'
+import { InputGroup, InputGroupAddon, InputGroupInput } from './ui/input-group'
+import { ReactNode, useDeferredValue, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 export function LocalSearch(props: { placeholder?: string; children?: ReactNode }) {
   const [_query, _setQuery] = useState('')

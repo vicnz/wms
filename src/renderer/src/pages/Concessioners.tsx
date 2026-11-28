@@ -51,7 +51,7 @@ export const loader = async ({ request }) => {
 }
 
 export default function Concessioners() {
-  const { items, page,  totalPages } = useLoaderData<typeof loader>()
+  const { items, page, totalPages } = useLoaderData<typeof loader>()
 
   const [_, setSearchParams] = useSearchParams()
 
@@ -76,7 +76,7 @@ export default function Concessioners() {
                 ]}
               />
               <div className="flex-1"></div>
-              <Button asChild className=''>
+              <Button asChild className="">
                 <Link to="/concessioner/new">
                   <UserPlus2 /> Register Client
                 </Link>

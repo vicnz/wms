@@ -1,4 +1,3 @@
-
 onRecordBeforeCreateRequest((e) => {
   const authRecord = e.auth
 

@@ -1,22 +1,31 @@
 /// <reference path="../pb_data/types.d.ts" />
-migrate((app) => {
-  const collection = app.findCollectionByNameOrId("pbc_3251011402")
+migrate(
+  (app) => {
+    const collection = app.findCollectionByNameOrId('pbc_3251011402')
 
-  // update collection data
-  unmarshal({
-    "authRule": "@request.auth.id != \"\" && verified = true\n",
-    "viewRule": null
-  }, collection)
+    // update collection data
+    unmarshal(
+      {
+        authRule: '@request.auth.id != "" && verified = true\n',
+        viewRule: null
+      },
+      collection
+    )
 
-  return app.save(collection)
-}, (app) => {
-  const collection = app.findCollectionByNameOrId("pbc_3251011402")
+    return app.save(collection)
+  },
+  (app) => {
+    const collection = app.findCollectionByNameOrId('pbc_3251011402')
 
-  // update collection data
-  unmarshal({
-    "authRule": "",
-    "viewRule": ""
-  }, collection)
+    // update collection data
+    unmarshal(
+      {
+        authRule: '',
+        viewRule: ''
+      },
+      collection
+    )
 
-  return app.save(collection)
-})
+    return app.save(collection)
+  }
+)

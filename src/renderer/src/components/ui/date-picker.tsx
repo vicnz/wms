@@ -8,13 +8,13 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 type DatePickerProps = {
-    selectedDate: Date | undefined
-    onSelectedDate: (value: Date | undefined) => void
-    disabled?: boolean
-  }
+  selectedDate: Date | undefined
+  onSelectedDate: (value: Date | undefined) => void
+  disabled?: boolean
+}
 
 export function DatePicker(props: DatePickerProps) {
-  const {selectedDate: date, onSelectedDate: setDate, disabled} = props;
+  const { selectedDate: date, onSelectedDate: setDate, disabled } = props
 
   return (
     <Popover>

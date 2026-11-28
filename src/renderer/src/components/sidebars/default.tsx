@@ -103,7 +103,9 @@ export function AppSidebar() {
         <SidebarContent>
           <SidebarGroup className="gap-1">
             <SidebarMenuItem
-              className={cn(location.pathname === '/' ? 'bg-primary text-primary-foreground rounded-md' : '')}
+              className={cn(
+                location.pathname === '/' ? 'bg-primary text-primary-foreground rounded-md' : ''
+              )}
             >
               <SidebarMenuButton asChild>
                 <Link to={'/'}>
@@ -114,7 +116,7 @@ export function AppSidebar() {
             </SidebarMenuItem>
             {navigation.map((item, idx) => {
               if (item?.separator == true) {
-                return <SidebarSeparator key={idx} className='bg-primary'/>
+                return <SidebarSeparator key={idx} className="bg-primary" />
               }
               return (
                 <SidebarMenuItem

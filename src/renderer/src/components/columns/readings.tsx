@@ -41,13 +41,13 @@ export const ReadingColumns = columnHelper.columns([
   }),
   columnHelper.display({
     id: 'is_billed',
-    header: "Issued?",
+    header: 'Issued?',
     cell: ({ row }) => {
       const bill = row.original.expand.bills_via_reading
       if (!bill) {
         return <span>NOT BILLED YET</span>
       }
-      return <span className='text-blue-600'>BILL ISSUED</span>
+      return <span className="text-blue-600">BILL ISSUED</span>
     }
   }),
   columnHelper.display({

@@ -1,16 +1,16 @@
 import {
-    columnFilteringFeature,
-    columnVisibilityFeature,
-    createFilteredRowModel,
-    createPaginatedRowModel,
-    createSortedRowModel,
-    filterFn_includesString,
-    rowPaginationFeature,
-    rowSelectionFeature,
-    rowSortingFeature,
-    sortFn_alphanumeric,
-    sortFn_text,
-    tableFeatures
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures
 } from '@tanstack/react-table'
 
 // New in v9: declare the features this table uses — anything you don't

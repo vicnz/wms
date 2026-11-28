@@ -1,5 +1,5 @@
 import dotenv from 'dotenv'
-import { app, shell, BrowserWindow, ipcMain, dialog, Tray } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import path, { join } from 'path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/favicon.ico?asset'
@@ -7,11 +7,13 @@ import { registerRoute } from '../lib/electron-router-dom'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 
-const envPath = app.isPackaged ? path.join(process.resourcesPath, '.env') : path.join(process.cwd(), '.env')
-dotenv.config({ path: envPath });
+const envPath = app.isPackaged
+  ? path.join(process.resourcesPath, '.env')
+  : path.join(process.cwd(), '.env')
+dotenv.config({ path: envPath })
 
-let pocketbase: ChildProcess | undefined;
-let forceClose = false;
+let pocketbase: ChildProcess | undefined
+let forceClose = false
 
 function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   if (fs.existsSync(join(dataDir, 'data.db'))) return
@@ -25,57 +27,75 @@ function createInitialSuperuser(binaryPath: string, dataDir: string): void {
     )
   }
 
-  const result = spawnSync(binaryPath, ['superuser', 'create', email, password, `--dir=${dataDir}`], {
-    windowsHide: true,
-    encoding: 'utf8'
-  })
+  const result = spawnSync(
+    binaryPath,
+    ['superuser', 'create', email, password, `--dir=${dataDir}`],
+    {
+      windowsHide: true,
+      encoding: 'utf8'
+    }
+  )
 
   if (result.error || result.status !== 0) {
-    throw new Error(`Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`)
+    throw new Error(
+      `Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`
+    )
   }
 }
 
 async function startPocketBase(): Promise<void> {
-  const isDev = !app.isPackaged;
-  const binaryPath = isDev ? join(process.cwd(), 'database', 'pocketbase.exe') : join(process.resourcesPath, 'data', 'pocketbase.exe')
-  const migrationDir = isDev ? join(process.cwd(), 'database', 'pb_migrations') : join(process.resourcesPath, 'data', 'pb_migrations')
-  const dataDir = isDev ? join(process.cwd(), 'database', 'pb_data') : join(app.getPath('userData'), 'data', 'pb_data')
+  const isDev = !app.isPackaged
+  const binaryPath = isDev
+    ? join(process.cwd(), 'database', 'pocketbase.exe')
+    : join(process.resourcesPath, 'data', 'pocketbase.exe')
+  const migrationDir = isDev
+    ? join(process.cwd(), 'database', 'pb_migrations')
+    : join(process.resourcesPath, 'data', 'pb_migrations')
+  const dataDir = isDev
+    ? join(process.cwd(), 'database', 'pb_data')
+    : join(app.getPath('userData'), 'data', 'pb_data')
   const configuredAddress = process.env.POCKETBASE_URL
 
   if (!configuredAddress) {
     throw new Error('POCKETBASE_URL is required.')
   }
 
-  const pocketbaseUrl = configuredAddress.startsWith('http') ? configuredAddress : `http://${configuredAddress}`
+  const pocketbaseUrl = configuredAddress.startsWith('http')
+    ? configuredAddress
+    : `http://${configuredAddress}`
   const pocketbaseAddress = new URL(pocketbaseUrl).host
 
-  fs.mkdirSync(dataDir, { recursive: true });
+  fs.mkdirSync(dataDir, { recursive: true })
 
   if (!isDev) {
     createInitialSuperuser(binaryPath, dataDir)
   }
 
-  pocketbase = spawn(binaryPath, ['serve', `--http=${pocketbaseAddress}`, `--dir=${dataDir}`, `--migrationsDir=${migrationDir}`], {
-    windowsHide: true,
-    stdio: 'inherit'
-  })
+  pocketbase = spawn(
+    binaryPath,
+    ['serve', `--http=${pocketbaseAddress}`, `--dir=${dataDir}`, `--migrationsDir=${migrationDir}`],
+    {
+      windowsHide: true,
+      stdio: 'inherit'
+    }
+  )
 
   for (let attempt = 0; attempt < 50; attempt++) {
     try {
       const response = await fetch(`${pocketbaseUrl}/api/health`)
-      if (response.ok) return;
+      if (response.ok) return
     } catch {
       //Pocketbase is still starting
     }
 
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
-  throw new Error("Pocketbase did not become ready in time");
+  throw new Error('Pocketbase did not become ready in time')
 }
 
 function stopPocketBase(): void {
   if (pocketbase && !pocketbase.killed) {
-    pocketbase.kill();
+    pocketbase.kill()
   }
 }
 
@@ -92,7 +112,7 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.maximize();
+  mainWindow.maximize()
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
@@ -104,10 +124,10 @@ function createWindow(): void {
   })
 
   mainWindow.on('close', async (e) => {
-    if (forceClose) return;
+    if (forceClose) return
 
     // Stop the window from closing immediately
-    e.preventDefault();
+    e.preventDefault()
 
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: 'question',
@@ -116,15 +136,14 @@ function createWindow(): void {
       cancelId: 0,
       title: 'Confirm Close',
       message: 'Are you sure you want to close this window?',
-      detail: 'Any unsaved changes may be lost.',
-    });
+      detail: 'Any unsaved changes may be lost.'
+    })
 
     if (response === 1) {
-      forceClose = true;
-      mainWindow.close();
+      forceClose = true
+      mainWindow.close()
     }
-  });
-
+  })
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
@@ -139,16 +158,15 @@ function createWindow(): void {
     id: 'main',
     browserWindow: mainWindow,
     devServerUrl: process.env['ELECTRON_RENDERER_URL'],
-    htmlFile: path.join(__dirname, '../renderer/index.html'),
+    htmlFile: path.join(__dirname, '../renderer/index.html')
   })
 
   if (!app.isPackaged) {
     mainWindow.webContents.openDevTools({
       mode: 'detach',
-      title: "Development Developer Tools"
+      title: 'Development Developer Tools'
     })
   }
-
 }
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
@@ -165,8 +183,6 @@ if (hasSingleInstanceLock) {
   app.quit()
 }
 
-let tray: Tray | null = null;
-
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return
 
@@ -181,7 +197,7 @@ app.whenReady().then(async () => {
   ipcMain.on('ping', () => console.log('pong'))
 
   //setup logo
-  await startPocketBase();
+  await startPocketBase()
   createWindow()
 
   app.on('activate', function () {
@@ -192,7 +208,7 @@ app.whenReady().then(async () => {
 })
 
 //end pocketbase
-app.on('before-quit', stopPocketBase);
+app.on('before-quit', stopPocketBase)
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
@@ -202,7 +218,6 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
-
 
 // function configureCSP() {
 //   const { session } = require('electron')

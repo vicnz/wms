@@ -16,18 +16,18 @@ import { convertToCurrency } from '@lib/formatters'
 import { format } from 'date-fns'
 import { Field, FieldLabel } from '@/components/ui/field'
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { toast } from 'react-toastify'
 
-export const loader = async ({ params, request }) => {
+export const loader = async ({ params }) => {
   const db = pb.getInstance()
   const id = params.id
   const bill = params.bill

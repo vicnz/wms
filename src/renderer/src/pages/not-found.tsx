@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button'
 import {
-    Empty,
-    EmptyContent,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyTitle
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle
 } from '@/components/ui/empty'
 import { useNavigate } from 'react-router-dom'
 

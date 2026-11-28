@@ -10,8 +10,6 @@ import { ChevronLeft, ChevronRight, UserPenIcon } from 'lucide-react'
 import { PageBreadcrumb } from '@/components/breadcrumb'
 import { LocalSearch } from '@/components/search'
 
-
-
 export const loader = async ({ request }) => {
   const db = pb.getInstance()
   const url = new URL(request.url)
@@ -77,7 +75,7 @@ export default function Accounts() {
                 ]}
               />
               <div className="flex-1"></div>
-              <Button asChild >
+              <Button asChild>
                 <Link to="/account/new">
                   <UserPenIcon /> New Account
                 </Link>

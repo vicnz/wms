@@ -26,7 +26,7 @@ export async function loader({ request }) {
   if (id) {
     filter.push(`id = '${id}'`)
   }
-  
+
   if (account) {
     filter.push(`account = '${account}'`)
   }

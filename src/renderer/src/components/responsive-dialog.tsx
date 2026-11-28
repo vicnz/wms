@@ -2,15 +2,18 @@ import * as React from 'react'
 
 import { useMediaQuery } from 'usehooks-ts'
 import {
-    Dialog,
-    DialogContent, DialogHeader,
-    DialogTitle,
-    DialogTrigger
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
 } from '@/components/ui/dialog'
 import {
-    Drawer, DrawerContent, DrawerHeader,
-    DrawerTitle,
-    DrawerTrigger
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger
 } from '@/components/ui/drawer'
 
 interface ResponsiveDialogProps {

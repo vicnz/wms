@@ -1,5 +1,4 @@
-import { cn } from "cn"
-
+import { cn } from 'cn'
 
 type SkeletonType = 'card' | 'paragraph' | 'table' | 'item' | 'image-with-caption'
 type ImageCaptionStyle = 'card-style' | 'single-line caption'

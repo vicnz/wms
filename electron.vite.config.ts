@@ -11,7 +11,7 @@ export default defineConfig({
       alias: {
         '@': resolve('src/renderer/src'),
         '@renderer': resolve('src/renderer/src'),
-        '@lib': resolve('src/lib'),
+        '@lib': resolve('src/lib')
       }
     },
     plugins: [react(), tailwindcss()]

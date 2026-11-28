@@ -38,7 +38,6 @@ export default function LoginPage() {
     }
   }
 
-
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -49,7 +48,7 @@ export default function LoginPage() {
           Hydro Manager
         </a>
         <div className={'flex flex-col gap-6'}>
-          <Card className='shadow-none border-0 bg-transparent'>
+          <Card className="shadow-none border-0 bg-transparent">
             <CardHeader className="text-center">
               <CardTitle className="text-xl font-black">Welcome back</CardTitle>
               <CardDescription>Login with your registered email and password</CardDescription>

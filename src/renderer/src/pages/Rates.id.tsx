@@ -77,7 +77,7 @@ const formSchema = z.object({
             path: [i, 'value'],
             message: `Value must be greater than or equal to the previous value (${values[i - 1].value})`
           })
-          toast.warning("New value or cost must not be less than the previous entry", {
+          toast.warning('New value or cost must not be less than the previous entry', {
             position: 'bottom-center'
           })
         }
@@ -213,7 +213,7 @@ export default function RatesItem() {
             <div className="px-6 py-4 space-y-2">
               <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_minmax(400px,auto)]">
                 <div className="flex flex-col flex-1">
-                  <Card className='sticky top-[1rem]'>
+                  <Card className="sticky top-[1rem]">
                     <CardHeader>
                       <CardTitle>Water Rate Charge</CardTitle>
                     </CardHeader>
@@ -304,7 +304,7 @@ export default function RatesItem() {
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                      {fieldValues.fields?.map((item, idx) => (
+                      {fieldValues.fields?.map((_, idx) => (
                         <div className="flex gap-2 items-center">
                           <Controller
                             control={form.control}

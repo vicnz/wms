@@ -345,7 +345,7 @@ export default function GenerateInvoice() {
                       <FieldGroup>
                         <FieldLegend>Other Tax & Expenses</FieldLegend>
                         <div className="space-y-2">
-                          {fieldArray.fields.map((item, idx) => (
+                          {fieldArray.fields.map((_, idx) => (
                             <div className="flex gap-2 items-center" key={idx}>
                               <Controller
                                 control={form.control}

@@ -5,8 +5,8 @@ import DashboardSkeleton from './desktop-skeleton'
 
 export default function ProtectedRoute(props: PropsWithChildren<any>) {
   const { user, loading } = useAuth()
-  if(loading) {
-    return <DashboardSkeleton/>
+  if (loading) {
+    return <DashboardSkeleton />
   }
   if (!loading && !user) {
     return <Navigate to={'/auth/login'} replace />
