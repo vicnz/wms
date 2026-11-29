@@ -144,7 +144,7 @@ export default function PaymentDetails() {
           }
         >
           <div className="px-6 py-4 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-[450px_1fr] gap-2">
               <div className="flex flex-col gap-2">
                 <Card className="sticky top-[1rem]">
                   <CardHeader>
@@ -263,7 +263,9 @@ export default function PaymentDetails() {
                       name="method"
                       render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                          <FieldLabel>Method</FieldLabel>
+                          <FieldLabel>
+                            Method <span className={'text-red-600'}>*</span>
+                          </FieldLabel>
                           <Select {...field} onValueChange={(e) => field.onChange(e)}>
                             <SelectTrigger>
                               <SelectValue placeholder="Method of Payment" />
@@ -287,7 +289,10 @@ export default function PaymentDetails() {
                       name="date"
                       render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                          <FieldLabel>Date</FieldLabel>
+                          <FieldLabel>
+                            Date
+                            <span className={'text-red-600'}>*</span>
+                          </FieldLabel>
                           <DatePicker
                             onSelectedDate={(e) => field.onChange(e)}
                             selectedDate={field.value}

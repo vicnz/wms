@@ -6,6 +6,8 @@ import icon from '../../resources/favicon.ico?asset'
 import { registerRoute } from '../lib/electron-router-dom'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
+import { setupAutoUpdater } from './auto-updater'
+
 
 const envPath = app.isPackaged
   ? path.join(process.resourcesPath, '.env')
@@ -15,11 +17,12 @@ dotenv.config({ path: envPath })
 let pocketbase: ChildProcess | undefined
 let forceClose = false
 
+
 function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   if (fs.existsSync(join(dataDir, 'data.db'))) return
 
-  const email = process.env.POCKETBASE_SUPERUSER_EMAIL
-  const password = process.env.POCKETBASE_SUPERUSER_PASSWORD
+  const email = process.env.MAIN_VITE_POCKETBASE_SUPERUSER_EMAIL
+  const password = process.env.MAIN_VITE_POCKETBASE_SUPERUSER_PASSWORD
 
   if (!email || !password) {
     throw new Error(
@@ -54,7 +57,7 @@ async function startPocketBase(): Promise<void> {
   const dataDir = isDev
     ? join(process.cwd(), 'database', 'pb_data')
     : join(app.getPath('userData'), 'data', 'pb_data')
-  const configuredAddress = process.env.POCKETBASE_URL
+  const configuredAddress = process.env.VITE_POCKETBASE_URL
 
   if (!configuredAddress) {
     throw new Error('POCKETBASE_URL is required.')
@@ -99,6 +102,8 @@ function stopPocketBase(): void {
   }
 }
 
+
+//
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -167,6 +172,8 @@ function createWindow(): void {
       title: 'Development Developer Tools'
     })
   }
+
+  setupAutoUpdater(mainWindow);
 }
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
@@ -218,6 +225,8 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
+
+
 
 // function configureCSP() {
 //   const { session } = require('electron')

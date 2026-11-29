@@ -1,8 +1,13 @@
-import { contextBridge } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer, shell } from 'electron';
+import { electronAPI } from '@electron-toolkit/preload';
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  checkForUpdate: () => ipcRenderer.invoke('check-for-updates'),
+  externalLink: (url: string) => shell.openExternal(url)
+}
+
+export type ApiType = typeof api;
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

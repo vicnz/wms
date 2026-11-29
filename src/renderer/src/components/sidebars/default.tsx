@@ -16,6 +16,7 @@ import {
   ChartPieIcon,
   CoinsIcon,
   GaugeIcon,
+  InfoIcon,
   LineChartIcon,
   LogOutIcon,
   ReceiptIcon,
@@ -23,6 +24,7 @@ import {
   UsersIcon
 } from 'lucide-react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
+import { AboutDialog } from '../about'
 
 const navigation = [
   {
@@ -94,8 +96,8 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <div className="flex flex-col gap-1">
-                <div className="text-lg font-bold">Hydro Manager</div>
-                <div className="text-sm text-muted-foreground">Water Bill Management</div>
+                <div className="text-lg font-bold">WMS</div>
+                <div className="text-sm text-muted-foreground">Hydro Bill Management Tool</div>
               </div>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -140,6 +142,14 @@ export function AppSidebar() {
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <AboutDialog>
+                <SidebarMenuButton>
+                  <InfoIcon />
+                  About
+                </SidebarMenuButton>
+              </AboutDialog>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => onSignOut()}>
                 <LogOutIcon /> Sign Out
