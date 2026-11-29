@@ -166,7 +166,7 @@ function createWindow(): void {
     htmlFile: path.join(__dirname, '../renderer/index.html')
   })
 
-  if (!app.isPackaged) {
+  if (app.isPackaged == false) {
     mainWindow.webContents.openDevTools({
       mode: 'detach',
       title: 'Development Developer Tools'
@@ -194,7 +194,7 @@ app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return
 
   // Set app user model id for windows
-  electronApp.setAppUserModelId('com.wms')
+  electronApp.setAppUserModelId('com.vicnz.wms')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -225,35 +225,3 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
-
-
-
-// function configureCSP() {
-//   const { session } = require('electron')
-
-//   session.defaultSession.webRequest.onHeadersReceived(
-//     { urls: ['http://localhost:5173/*'] },
-//     (details, callback) => {
-//       const headers = { ...details.responseHeaders }
-
-//       // Remove existing CSP headers to avoid conflicting policies
-//       for (const key of Object.keys(headers)) {
-//         if (key.toLowerCase() === 'content-security-policy') {
-//           delete headers[key]
-//         }
-//       }
-
-//       headers['Content-Security-Policy'] = [
-//         [
-//           "default-src 'self'",
-//           "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-//           "style-src 'self' 'unsafe-inline'",
-//           "img-src 'self' data: blob:",
-//           "connect-src 'self' http://127.0.0.1:8090 http://localhost:8090 ws://localhost:5173"
-//         ].join('; ')
-//       ]
-
-//       callback({ responseHeaders: headers })
-//     }
-//   )
-// }

@@ -3,12 +3,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Droplets } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import z from 'zod'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
+import AppIcon from '@/assets/icon.png'
 
 const credentials = z.object({
   email: z.email(),
@@ -41,12 +41,10 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <a href="#" className="flex items-center gap-2 self-center font-medium">
-          <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Droplets className="size-4" />
-          </div>
-          Hydro Manager
-        </a>
+        <div className="flex flex-col gap-2 items-center">
+          <img src={AppIcon} alt="app-icon" className="size-16 object-contain" />
+          <span className="font-black text-primary">WMS</span>
+        </div>
         <div className={'flex flex-col gap-6'}>
           <Card className="shadow-none border-0 bg-transparent">
             <CardHeader className="text-center">

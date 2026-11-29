@@ -65,9 +65,7 @@ export function AboutDialog(props: PropsWithChildren<{ Element?: ReactNode }>) {
                     href={__APP_HOMEPAGE__ ?? '#'}
                     className="hover:underline underline-offset-2"
                     target="_blank"
-                    onClick={() => {
-                      window.api.externalLink(__APP_HOMEPAGE__)
-                    }}
+                    
                   >
                     @vicnz
                   </a>
@@ -77,12 +75,10 @@ export function AboutDialog(props: PropsWithChildren<{ Element?: ReactNode }>) {
                 <TableCell>Chat</TableCell>
                 <TableCell className="text-right">
                   <a
-                    href={`https://www.m.me/z3n0n3z`}
+                    href={`https://facebook.com/z3n0n3z`}
                     className="hover:underline underline-offset-2"
                     target="_blank"
-                    onClick={() => {
-                      window.api.externalLink(`https://www.m.me/z3n0n3z`)
-                    }}
+                   
                   >
                     facebook
                   </a>
