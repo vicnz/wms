@@ -1,3 +1,5 @@
+import { endOfMonth, endOfYear, format, startOfMonth, startOfYear } from 'date-fns'
+import { z } from 'zod'
 //checks value if its empty
 export function isEmpty(value: unknown): boolean {
   if (value == null) return true
@@ -25,4 +27,94 @@ export function isEmpty(value: unknown): boolean {
   }
 
   return false
+}
+
+export function getMonthName(monthNumber: number, options: { short?: boolean } = {}): string {
+  if (!Number.isInteger(monthNumber) || monthNumber < 1 || monthNumber > 12) {
+    throw new RangeError(`Invalid month number: ${monthNumber}. Expected 1..12.`)
+  }
+
+  // JS Date month is 0-indexed (0..11); day 15 avoids DST/midnight edge cases
+  const date = new Date(2026, monthNumber - 1, 15)
+  return format(date, options.short ? 'MMM' : 'MMMM')
+}
+
+const yearSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}$/, 'Year must be a 4-digit string (e.g. "2026")')
+  .transform((val) => Number(val))
+  .refine((year) => year >= 1900 && year <= 3000, {
+    message: 'Year is outside the allowed range'
+  })
+const monthSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{2}$/, "Month must be a 2 digit number (e.g. '11' or '07')")
+  .transform((val) => Number(val))
+  .refine((month) => month >= 0 && month <= 12, {
+    message: 'Month value must be from 01 - 12'
+  })
+
+export function buildDateRange(
+  year?: string | null,
+  month?: string | null,
+  now: Date = new Date()
+): { start: Date; end: Date } {
+  const parsedYear = year ? yearSchema.safeParse(year) : null
+  const parsedMonth = month ? monthSchema.safeParse(month) : null
+
+  // If a month is provided with a valid year, filter to that specific month
+  if (parsedYear?.success && parsedMonth?.success) {
+    const anchor = new Date(parsedYear.data, parsedMonth.data - 1, 1)
+    return {
+      start: startOfMonth(anchor),
+      end: endOfMonth(anchor)
+    }
+  }
+
+  // If only a valid year is provided (and no month), filter the entire year
+  if (parsedYear?.success && !month) {
+    const yearAnchor = new Date(parsedYear.data, 0, 1)
+    return {
+      start: startOfYear(yearAnchor),
+      end: endOfYear(yearAnchor)
+    }
+  }
+
+  // Default: current month of the current date
+  return {
+    start: startOfMonth(now),
+    end: endOfMonth(now)
+  }
+}
+
+export const formatPeso = (value: number) =>
+  new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP'
+  }).format(value)
+
+export function formatCompactPeso(
+  value: number,
+  options: { prefixPeso?: boolean; decimals?: number } = {}
+): string {
+  const { prefixPeso = true, decimals = 1 } = options
+  const sign = value < 0 ? '-' : ''
+  const abs = Math.abs(value)
+
+  if (abs >= 1_000_000) {
+    const millions = Number((abs / 1_000_000).toFixed(decimals))
+    return `${sign}${prefixPeso ? '₱' : ''}${millions}M`
+  }
+
+  if (abs >= 1_000) {
+    // Number(...) removes trailing .0 so 1000 -> "1K" and 1500 -> "1.5K"
+    const thousands = Number((abs / 1_000).toFixed(decimals))
+    return `${sign}${prefixPeso ? '₱' : ''}${thousands}K`
+  }
+
+  return `${sign}${prefixPeso ? '₱' : ''}${abs.toLocaleString('en-PH', {
+    maximumFractionDigits: 2
+  })}`
 }

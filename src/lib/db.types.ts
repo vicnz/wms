@@ -15,6 +15,8 @@ export const Collections = {
   Accounts: 'accounts',
   Bills: 'bills',
   BillsBalance: 'bills_balance',
+  BillsPerMonth: 'bills_per_month',
+  BillsPerYear: 'bills_per_year',
   Consessioners: 'consessioners',
   Meters: 'meters',
   Payments: 'payments',
@@ -163,6 +165,22 @@ export type BillsBalanceRecord<
   total_paid_to_date?: null | Ttotal_paid_to_date
 }
 
+export type BillsPerMonthRecord<Tremaining = unknown, Ttotal_paid = unknown> = {
+  id: string
+  month?: number
+  remaining?: null | Tremaining
+  total_paid?: null | Ttotal_paid
+  year?: number
+}
+
+export type BillsPerYearRecord<Tremaining = unknown, Ttotal_paid = unknown> = {
+  id: string
+  month?: number
+  remaining?: null | Tremaining
+  total_paid?: null | Ttotal_paid
+  year?: number
+}
+
 export type ConsessionersRecord = {
   created: IsoAutoDateString
   email: string
@@ -195,7 +213,9 @@ export const PaymentsMethodOptions = {
   'e-wallet': 'e-wallet',
   'over-the-counter': 'over-the-counter',
   'bank-transfer': 'bank-transfer',
-  'credit-card': 'credit-card'
+  'credit-card': 'credit-card',
+  cheque: 'cheque',
+  others: 'others'
 } as const
 export type PaymentsMethodOptions =
   (typeof PaymentsMethodOptions)[keyof typeof PaymentsMethodOptions]
@@ -206,6 +226,7 @@ export type PaymentsRecord = {
   date?: IsoDateString
   id: string
   method?: PaymentsMethodOptions
+  remarks?: string
   transaction_ref?: string
   updated: IsoAutoDateString
 }
@@ -290,6 +311,16 @@ export type BillsBalanceResponse<
   Texpand = unknown
 > = Required<BillsBalanceRecord<Toriginal_amount, Tremaining_bill_balance, Ttotal_paid_to_date>> &
   BaseSystemFields<Texpand>
+export type BillsPerMonthResponse<
+  Tremaining = unknown,
+  Ttotal_paid = unknown,
+  Texpand = unknown
+> = Required<BillsPerMonthRecord<Tremaining, Ttotal_paid>> & BaseSystemFields<Texpand>
+export type BillsPerYearResponse<
+  Tremaining = unknown,
+  Ttotal_paid = unknown,
+  Texpand = unknown
+> = Required<BillsPerYearRecord<Tremaining, Ttotal_paid>> & BaseSystemFields<Texpand>
 export type ConsessionersResponse<Texpand = unknown> = Required<ConsessionersRecord> &
   AuthSystemFields<Texpand>
 export type MetersResponse<Texpand = unknown> = Required<MetersRecord> & BaseSystemFields<Texpand>
@@ -313,6 +344,8 @@ export type CollectionRecords = {
   accounts: AccountsRecord
   bills: BillsRecord
   bills_balance: BillsBalanceRecord
+  bills_per_month: BillsPerMonthRecord
+  bills_per_year: BillsPerYearRecord
   consessioners: ConsessionersRecord
   meters: MetersRecord
   payments: PaymentsRecord
@@ -331,6 +364,8 @@ export type CollectionResponses = {
   accounts: AccountsResponse
   bills: BillsResponse
   bills_balance: BillsBalanceResponse
+  bills_per_month: BillsPerMonthResponse
+  bills_per_year: BillsPerYearResponse
   consessioners: ConsessionersResponse
   meters: MetersResponse
   payments: PaymentsResponse
