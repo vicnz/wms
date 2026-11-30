@@ -1,6 +1,7 @@
 {
   "name": "wms",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "displayName": "WMS",
   "description": "WMS or the Water Management Tools is basic water bill and payment management tools to manage and track balances of water wages. Highly useful for district level management such as local water works management etc.",
   "main": "./out/main/index.js",
   "author": "v.adam.gonzales@gmail.com",
@@ -20,7 +21,8 @@
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "pocketbase:run": ".\\database\\pocketbase.exe serve",
-    "pocketbase:types": "npx pocketbase-typegen --db ./database/pb_data/data.db --out ./src/lib/db.types.ts"
+    "pocketbase:types": "npx pocketbase-typegen --db ./database/pb_data/data.db --out ./src/lib/db.types.ts",
+    "version-update": "git tag v1.0.0 && git push origin v1.0.0"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
