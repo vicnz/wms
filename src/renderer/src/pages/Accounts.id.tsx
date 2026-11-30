@@ -1,7 +1,7 @@
 import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
-import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import address from '@/assets/addressess.json'
 import pb from '@lib/db'
 import { PageBreadcrumb } from '@/components/breadcrumb'
@@ -40,6 +40,7 @@ import { convertToCurrency } from '@lib/formatters'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { customAlphabet } from 'nanoid'
 import { format } from 'date-fns'
+import { toast } from 'react-toastify'
 
 const generate_account_id = customAlphabet(`0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`, 20)
 
@@ -96,7 +97,6 @@ const formSchema = z.object({
 type IFormSchema = z.infer<typeof formSchema>
 
 export default function AccountsItem() {
-  const revalidator = useRevalidator()
   const [pending] = useTransition()
   const { data } = useLoaderData<typeof loader>()
   const navigate = useNavigate()
@@ -147,11 +147,12 @@ export default function AccountsItem() {
               : save.service_address,
           type: save.type
         })
-        revalidator.revalidate()
-        navigate(-1)
+        navigate('/accounts')
       } catch (error) {
         console.log(error)
-        console.error('server error')
+        toast.error('Failed to save, please try again', {
+          position: 'top-center'
+        })
         return
       }
     } else {
@@ -168,7 +169,6 @@ export default function AccountsItem() {
 
       try {
         const result = await client.collection('meters').create({
-          //   id: save.meter?.id, //autogenerator
           serialno: save.meter?.serial,
           type: save.meter?.type,
           status: 'active',
@@ -187,12 +187,11 @@ export default function AccountsItem() {
               : save.service_address,
           type: save.type
         })
-        revalidator.revalidate()
-        navigate(-1)
+        navigate('/accounts')
         return
       } catch (error) {
         console.log(error)
-        console.error('Server Error')
+        toast.error('Failed to save data, please try again')
         return
       }
     }
@@ -765,13 +764,11 @@ function RenderLatestBills(props: { id: string }) {
           <Item className="p-0.5" key={idx}>
             <ItemContent>
               <ItemTitle className="uppercase font-semibold">{item.bill_id}</ItemTitle>
-              <ItemDescription className="text-xs">
-                <div className="flex flex-wrap gap-2">
-                  <span className="" title="Remaining Balance">
-                    {convertToCurrency((item?.remaining_bill_balance as any) ?? '0', 'en', 'PHP')}
-                  </span>
-                  <span>{format(new Date(item.billing_date!), 'MM/dd/yyyy')}</span>
-                </div>
+              <ItemDescription className="text-xs flex flex-wrap gap-2">
+                <span className="" title="Remaining Balance">
+                  {convertToCurrency((item?.remaining_bill_balance as any) ?? '0', 'en', 'PHP')}
+                </span>
+                <span>{format(new Date(item.billing_date!), 'MM/dd/yyyy')}</span>
               </ItemDescription>
             </ItemContent>
             <ItemActions>

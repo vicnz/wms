@@ -29,7 +29,7 @@ export const PaymentColumns = columnHelper.columns([
   columnHelper.accessor('created', {
     header: 'Created',
     cell: ({ row }) => format(new Date(row.original.date!), 'MM/dd/yyyy')
-  }),
+  })
 
   // columnHelper.display({
   //   id: 'sub_action',

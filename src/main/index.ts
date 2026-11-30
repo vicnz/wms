@@ -5,18 +5,26 @@ import { electronApp, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/favicon.ico?asset'
 import { registerRoute } from '../lib/electron-router-dom'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
-import fs from 'node:fs'
 import { setupAutoUpdater } from './auto-updater'
+import fs from 'node:fs'
 
-
-const envPath = app.isPackaged
+const ENV_PATH = app.isPackaged
   ? path.join(process.resourcesPath, '.env')
   : path.join(process.cwd(), '.env')
-dotenv.config({ path: envPath })
+dotenv.config({ path: ENV_PATH })
+
+const BINARY_PATH = !app.isPackaged
+  ? join(process.cwd(), 'database', 'pocketbase.exe')
+  : join(process.resourcesPath, 'data', 'pocketbase.exe')
+const MIGRATIONS_PATH = !app.isPackaged
+  ? join(process.cwd(), 'database', 'pb_migrations')
+  : join(process.resourcesPath, 'data', 'pb_migrations')
+const DATA_PATH = !app.isPackaged
+  ? join(process.cwd(), 'database', 'pb_data')
+  : join(app.getPath('userData'), 'data', 'pb_data')
 
 let pocketbase: ChildProcess | undefined
 let forceClose = false
-
 
 function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   if (fs.existsSync(join(dataDir, 'data.db'))) return
@@ -48,15 +56,7 @@ function createInitialSuperuser(binaryPath: string, dataDir: string): void {
 
 async function startPocketBase(): Promise<void> {
   const isDev = !app.isPackaged
-  const binaryPath = isDev
-    ? join(process.cwd(), 'database', 'pocketbase.exe')
-    : join(process.resourcesPath, 'data', 'pocketbase.exe')
-  const migrationDir = isDev
-    ? join(process.cwd(), 'database', 'pb_migrations')
-    : join(process.resourcesPath, 'data', 'pb_migrations')
-  const dataDir = isDev
-    ? join(process.cwd(), 'database', 'pb_data')
-    : join(app.getPath('userData'), 'data', 'pb_data')
+
   const configuredAddress = process.env.VITE_POCKETBASE_URL
 
   if (!configuredAddress) {
@@ -68,15 +68,20 @@ async function startPocketBase(): Promise<void> {
     : `http://${configuredAddress}`
   const pocketbaseAddress = new URL(pocketbaseUrl).host
 
-  fs.mkdirSync(dataDir, { recursive: true })
+  fs.mkdirSync(DATA_PATH, { recursive: true })
 
   if (!isDev) {
-    createInitialSuperuser(binaryPath, dataDir)
+    createInitialSuperuser(BINARY_PATH, DATA_PATH)
   }
 
   pocketbase = spawn(
-    binaryPath,
-    ['serve', `--http=${pocketbaseAddress}`, `--dir=${dataDir}`, `--migrationsDir=${migrationDir}`],
+    BINARY_PATH,
+    [
+      'serve',
+      `--http=${pocketbaseAddress}`,
+      `--dir=${DATA_PATH}`,
+      `--migrationsDir=${MIGRATIONS_PATH}`
+    ],
     {
       windowsHide: true,
       stdio: 'inherit'
@@ -102,8 +107,6 @@ function stopPocketBase(): void {
   }
 }
 
-
-//
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -150,14 +153,6 @@ function createWindow(): void {
     }
   })
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
-  // if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-  //   mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
-  // } else {
-  //   mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
-  // }
-
   //initialize Electron Router
   registerRoute({
     id: 'main',
@@ -173,7 +168,7 @@ function createWindow(): void {
     })
   }
 
-  setupAutoUpdater(mainWindow);
+  setupAutoUpdater(mainWindow)
 }
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
@@ -208,8 +203,6 @@ app.whenReady().then(async () => {
   createWindow()
 
   app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
@@ -217,9 +210,6 @@ app.whenReady().then(async () => {
 //end pocketbase
 app.on('before-quit', stopPocketBase)
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()

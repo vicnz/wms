@@ -1,7 +1,7 @@
 import { Route } from 'react-router-dom'
 //routes
 import LoginPage from './pages/Login'
-import Home from './pages/Home'
+import Dashboard, { loader as getDashboard } from './pages/Dashboard'
 import Accounts, { loader as getAccounts } from './pages/Accounts'
 import AccountSingle, { loader as getAccount } from './pages/Accounts.id'
 import Concessioners, { loader as getConcessioners } from './pages/Concessioners'
@@ -18,7 +18,7 @@ import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
 import RootErrorBoundary from './components/error-boundary'
 import InterFont from './assets/Inter.ttf'
-import { SkeletonShimmer } from './components/skeleton-content'
+import { UISkeleton } from './components/SkeletonView'
 
 const font = new FontFace('Inter', `url(${InterFont})`)
 font
@@ -37,79 +37,84 @@ export default function AppRouterManager() {
       main={
         <>
           <Route errorElement={<RootErrorBoundary />}>
-            <Route index element={<Home />} />
+            <Route
+              index
+              element={<Dashboard />}
+              loader={getDashboard}
+              hydrateFallbackElement={<UISkeleton type="table" />}
+            />
             <Route path="/auth/login" element={<LoginPage />} />
             <Route
               path="/accounts"
               element={<Accounts />}
               loader={getAccounts}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/account/:id"
               element={<AccountSingle />}
               loader={getAccount}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route
               path="/concessioners"
               element={<Concessioners />}
               loader={getConcessioners}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/concessioner/:id"
               element={<ConcessionerSingle />}
               loader={getConcessioner}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route
               path="/readings"
               element={<Readings />}
               loader={getReadings}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/reading/:id"
               element={<ReadingSingle />}
               loader={getReading}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route
               path="/payments"
               element={<Payment />}
               loader={getPayments}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/payment/:id/:bill"
               element={<PaymentSingle />}
               loader={getPayment}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route
               path="/billings"
               element={<Billing />}
               loader={getBillings}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/rates"
               element={<Rates />}
               loader={getRates}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="table" />}
             />
             <Route
               path="/rate/:id"
               element={<RateSingle />}
               loader={getRate}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route
               path="/invoice/:reading/:account"
               element={<Invoice />}
               loader={getInvoice}
-              hydrateFallbackElement={<SkeletonShimmer type="table" />}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route path="*" element={<PageNotFound />} />
           </Route>

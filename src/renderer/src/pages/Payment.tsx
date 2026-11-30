@@ -4,7 +4,7 @@ import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, PhilippinePeso } from 'lucide-react'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { useLoaderData, useSearchParams } from 'react-router-dom'
 import db from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { PaymentColumns } from '@/components/columns/payments'
@@ -62,10 +62,8 @@ export default function PaymentPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
-                <Button asChild>
-                  <Link to="#">
-                    <PhilippinePeso /> New Payment
-                  </Link>
+                <Button disabled title="TODO">
+                  <PhilippinePeso /> New Payment
                 </Button>
               </>
             }
