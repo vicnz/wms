@@ -107,6 +107,10 @@ function stopPocketBase(): void {
   }
 }
 
+process.on('uncaughtException', (error) => {
+  dialog.showErrorBox('Startup Error', error.stack || error.message);
+});
+
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 900,
