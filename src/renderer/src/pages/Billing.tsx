@@ -6,8 +6,8 @@ import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import db from '@lib/db'
-import { ChevronLeft, ChevronRight, SheetIcon } from 'lucide-react'
-import { useLoaderData, useSearchParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, RefreshCcw, SheetIcon } from 'lucide-react'
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
   const client = db.getInstance()
@@ -59,7 +59,7 @@ export async function loader({ request }) {
 
 export default function BillingPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
-
+  const navigate = useNavigate();
   const [_, setSearchParams] = useSearchParams()
 
   const handlePageChange = (newPage: number) => {
@@ -83,6 +83,10 @@ export default function BillingPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
+                <Button variant="outline" onClick={() => navigate(0)}>
+                  <RefreshCcw />
+                  <span>Reload</span>
+                </Button>
                 <Button variant="outline" disabled>
                   <SheetIcon />
                   <span>Import</span>

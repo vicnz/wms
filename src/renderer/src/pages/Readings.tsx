@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import db from '@lib/db'
-import { ChevronLeft, ChevronRight, PlusIcon, SheetIcon } from 'lucide-react'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, PlusIcon, RefreshCcw, SheetIcon } from 'lucide-react'
+import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
   const client = db.getInstance()
@@ -71,7 +71,7 @@ export async function loader({ request }) {
 
 export default function ReadingsPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
-
+  const navigate = useNavigate();
   const [_, setSearchParams] = useSearchParams()
 
   const handlePageChange = (newPage: number) => {
@@ -108,6 +108,10 @@ export default function ReadingsPage() {
                     <DropdownMenuItem>Export</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button variant="outline" onClick={() => navigate(0)}>
+                  <RefreshCcw />
+                  <span>Reload</span>
+                </Button>
                 <Button asChild>
                   <Link to="/reading/new">
                     <PlusIcon /> New Reading

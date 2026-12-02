@@ -18,7 +18,6 @@ import z from 'zod'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import db from '@lib/db'
 import { toast } from 'react-toastify'
@@ -30,6 +29,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 
 export const loader = async ({ params }) => {
   const db = pb.getInstance()
@@ -311,8 +311,12 @@ export default function RatesItem() {
                             name={`values.${idx}.value`}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel>Value</FieldLabel>
-                                <Input {...field} type="number" />
+                                <InputGroup>
+                                  <InputGroupAddon>
+                                    <InputGroupText className='text-primary'>Rate</InputGroupText>
+                                  </InputGroupAddon>
+                                  <InputGroupInput {...field} type="number" />
+                                </InputGroup>
                               </Field>
                             )}
                           />
@@ -321,8 +325,12 @@ export default function RatesItem() {
                             name={`values.${idx}.cost`}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel>Cost</FieldLabel>
-                                <Input {...field} type="number" />
+                                <InputGroup>
+                                  <InputGroupAddon>
+                                    <InputGroupText className='text-primary'>Cost</InputGroupText>
+                                  </InputGroupAddon>
+                                  <InputGroupInput {...field} type="number" />
+                                </InputGroup>
                               </Field>
                             )}
                           />

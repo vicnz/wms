@@ -463,7 +463,7 @@ function SelectMeter(props: { form: UseFormReturn<IFormSchema> }) {
     startTransition(async () => {
       const client = pb.getInstance()
       try {
-        const result = await client.collection('accounts').getList(1, 10, {
+        const result = await client.collection('accounts').getList(1, 8, {
           filter: `user.name ~ '%${find}%' || meter.serialno ~ '%${find}%'`,
           expand: 'user,meter',
           requestKey: null

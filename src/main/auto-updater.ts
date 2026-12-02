@@ -12,20 +12,26 @@ export function setupAutoUpdater(mainWindow: BrowserWindow) {
 
   autoUpdater.on('checking-for-update', () => {
     mainWindow.webContents.send('update-status', { status: 'checking' })
+   
   })
 
-  autoUpdater.on('update-available', (info) => {
+  autoUpdater.on('update-available', async (info) => {
     mainWindow.webContents.send('update-status', {
       status: 'available',
       version: info.version
     })
   })
 
-  autoUpdater.on('update-not-available', () => {
+  autoUpdater.on('update-not-available', async () => {
     mainWindow.webContents.send('update-status', { status: 'up-to-date' })
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: "No Available Updates",
+      message: "You are using the latest version of the WMS",
+    })
   })
 
-  autoUpdater.on('download-progress', (progress) => {
+  autoUpdater.on('download-progress', async (progress) => {
     mainWindow.webContents.send('update-status', {
       status: 'downloading',
       percent: Math.round(progress.percent)
@@ -66,5 +72,7 @@ export function setupAutoUpdater(mainWindow: BrowserWindow) {
 
 ipcMain.handle('check-for-updates', async () => {
   if (!app.isPackaged) return { status: 'dev-mode' }
-  return autoUpdater.checkForUpdates()
+  const result = await autoUpdater.checkForUpdates();
+  console.log(result)
+  return result
 })

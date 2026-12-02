@@ -20,6 +20,7 @@ import {
   LineChartIcon,
   LogOutIcon,
   ReceiptIcon,
+  SheetIcon,
   UserIcon,
   UsersIcon
 } from 'lucide-react'
@@ -54,6 +55,12 @@ const navigation = [
     url: '/payments',
     label: 'Payment',
     icon: CoinsIcon
+  },
+  {
+    url: '#',
+    label: 'Reports',
+    icon: SheetIcon,
+    disabled: true
   },
   {
     separator: true
@@ -123,14 +130,19 @@ export function AppSidebar() {
               return (
                 <SidebarMenuItem
                   key={idx}
+
                   className={cn(
                     location.pathname.length > 1 && location.pathname.startsWith(item.url!)
                       ? 'bg-primary text-primary-foreground rounded-md'
                       : ''
                   )}
                 >
-                  <SidebarMenuButton asChild>
-                    <Link to={item.url!}>
+                  <SidebarMenuButton asChild disabled={item.disabled == true}>
+                    <Link
+                      to={item.url!}
+                      className={cn(item.disabled == true ? 'disabled text-muted-foreground' : '')}
+                      title={item.disabled === true ? 'Feature is still in development' : undefined}
+                    >
                       {item.icon && <item.icon />}
                       <span>{item.label}</span>
                     </Link>

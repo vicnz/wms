@@ -3,8 +3,8 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, PhilippinePeso } from 'lucide-react'
-import { useLoaderData, useSearchParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, PhilippinePeso, RefreshCcw } from 'lucide-react'
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import db from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { PaymentColumns } from '@/components/columns/payments'
@@ -39,6 +39,7 @@ export default function PaymentPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
 
   const [_, setSearchParams] = useSearchParams()
+  const navigate = useNavigate();
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -62,6 +63,10 @@ export default function PaymentPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
+                <Button variant="outline" onClick={() => navigate(0)}>
+                  <RefreshCcw />
+                  <span>Reload</span>
+                </Button>
                 <Button disabled title="TODO">
                   <PhilippinePeso /> New Payment
                 </Button>

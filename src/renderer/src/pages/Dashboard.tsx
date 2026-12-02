@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { RefreshCcw, SaveIcon } from 'lucide-react'
 import pb from '@lib/db'
 import z from 'zod'
-import { useLoaderData, useSearchParams } from 'react-router-dom'
+import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import { CollectionRecords } from '@lib/db.types'
 import { toPng } from 'html-to-image'
 import {
@@ -23,10 +23,11 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card'
-import { Bar, BarChart, LabelList } from 'recharts'
+import { Bar, BarChart, LabelList, Pie, PieChart } from 'recharts'
 import { CartesianGrid, XAxis } from 'recharts'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { formatCompactPeso, getMonthName } from '@lib/utils'
+import { ToggleGroupItem, ToggleGroup } from '@/components/ui/toggle-group'
 
 const yearSchema = z
   .string()
@@ -41,7 +42,7 @@ export async function loader({ request }) {
   const url = new URL(request.url)
   const year = url.searchParams.get('year')
 
-  const parsedYear = year ? yearSchema.safeParse(year) : new Date(Date.now()).getFullYear()
+  const parsedYear = year ? yearSchema.safeParse(year).data : new Date(Date.now()).getFullYear()
 
   try {
     const client = pb.getInstance()
@@ -53,6 +54,9 @@ export async function loader({ request }) {
       }),
       await client.collection('bills_per_year').getList(1, 5, {
         requestKey: null
+      }),
+      await client.collection('concessioners_per_brgy').getFullList({
+        requestKey: null
       })
     ]
 
@@ -60,8 +64,13 @@ export async function loader({ request }) {
 
     const monthly = values[0] as unknown as Array<CollectionRecords['bills_per_month']>
     const annually = (values[1] as any).items
-    console.log(monthly, annually)
+    const accounts = values[2] as unknown as Array<CollectionRecords['concessioners_per_brgy']>
 
+    const total_accounts = accounts?.reduce((data, item) => {
+      data += item.total as unknown as number
+      return data
+    }, 0)
+    
     const total_current_year = monthly?.reduce(
       (data, item) => {
         data.balance += item.remaining as number
@@ -86,26 +95,32 @@ export async function loader({ request }) {
     )
 
     return {
+      current_year: parsedYear,
       monthly_bill: monthly,
       yearly_bill: annually,
-      monthly_summary: total_current_year,
-      total_summary: total_all_years
+      accounts: total_accounts,
+      accounts_per: accounts,
+      monthly_summary: total_current_year as { balance: number; accounted: number },
+      total_summary: total_all_years as { balance: number; accounted: number }
     }
   } catch (error) {
-    console.log(error)
     return {
+      current_year: parsedYear,
       monthly_bill: [],
       yearly_bill: [],
-      monthly_summary: 0,
-      total_summary: 0
+      accounts: 0,
+      accounts_per: [],
+      monthly_summary: { balance: 0, accounted: 0 },
+      total_summary: { balance: 0, accounted: 0 }
     }
   }
 }
 
 export default function HomePage() {
   const data = useLoaderData<typeof loader>()
+  const navigate = useNavigate()
 
-  console.log(data.yearly_bill)
+
   return (
     <ProtectedRoute>
       <div className="h-screen w-screen grid place-items-center">
@@ -115,7 +130,7 @@ export default function HomePage() {
             <>
               <div className="text-lg font-bold">Summary</div>
               <div className="flex-1"></div>
-              <Button variant="outline">
+              <Button variant="outline" onClick={() => navigate(0)}>
                 <RefreshCcw />
                 <span>Reload</span>
               </Button>
@@ -125,12 +140,35 @@ export default function HomePage() {
           <div className="px-6 py-4 space-y-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               <div className="flex flex-col gap-2">
-                <RenderMonthlyBills payload={data?.monthly_bill || []} />
+                <RenderMonthlyBills
+                  payload={data?.monthly_bill || []}
+                  year={data.current_year as number}
+                />
+                <RenderAccounts payload={data?.accounts_per} total={data.accounts}/>
               </div>
               <div className="flex flex-col gap-2">
                 <RenderYearlyBills payload={data?.yearly_bill || []} />
+                <Card className="@container/card">
+                  <CardHeader>
+                    <CardDescription>Total Collection</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                      {formatCompactPeso(data.monthly_summary.accounted)}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardFooter className="flex-col items-start gap-1.5 text-sm">
+                    <div className="line-clamp-1 flex gap-2 font-medium">
+                      Balance for the year
+                      <span className="font-bold">{data.current_year}</span>{' '}
+                      {formatCompactPeso(data.monthly_summary.balance)}
+                    </div>
+                    <div className="text-muted-foreground text-xs">
+                      Fee collection for current Year
+                    </div>
+                  </CardFooter>
+                </Card>
               </div>
             </div>
+            <div className="h-5"></div>
           </div>
         </Layout>
       </div>
@@ -138,8 +176,12 @@ export default function HomePage() {
   )
 }
 
-function RenderMonthlyBills(props: { payload: Array<CollectionRecords['bills_per_month']> }) {
-  const [search, _] = useSearchParams()
+function RenderMonthlyBills(props: {
+  payload: Array<CollectionRecords['bills_per_month']>
+  year: number
+}) {
+  const [_, setSearchParams] = useSearchParams()
+  const [currentYear, setCurrentYear] = useState(props.year)
   const exportRef = useRef<any>(null)
   const chartData = useMemo(() => {
     return (
@@ -182,15 +224,41 @@ function RenderMonthlyBills(props: { payload: Array<CollectionRecords['bills_per
     }
   }
 
+  const handleChangeYear = (value: string) => {
+    setSearchParams((prev) => {
+      prev.set('year', value)
+      setCurrentYear(Number(value))
+      return prev
+    })
+  }
+
+  const currentYearRange = new Date(Date.now()).getFullYear()
+
   return (
     <Card ref={exportRef}>
       <CardHeader>
         <CardTitle>Monthly</CardTitle>
         <CardDescription className="text-xs">Bills</CardDescription>
-        <CardAction>
+        <CardAction className="flex items-center gap-1">
           <Button variant="outline" size="icon-sm" onClick={() => handleSaveImage()}>
             <SaveIcon />
           </Button>
+          <ToggleGroup
+            type="single"
+            variant={'outline'}
+            defaultValue={props.year.toString()}
+            onValueChange={handleChangeYear}
+            // variant="outline"
+            value={currentYear?.toString()}
+            className="*:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
+            size="sm"
+          >
+            {[currentYearRange - 2, currentYearRange - 1, currentYearRange].map((item) => (
+              <ToggleGroupItem value={item.toString()} key={item.toString()} className="text-xs">
+                {item}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -251,8 +319,7 @@ function RenderMonthlyBills(props: { payload: Array<CollectionRecords['bills_per
       </CardContent>
       <CardFooter>
         <div className="flex w-full items-start gap-2 text-sm">
-          Monthly Collection computation for year{' '}
-          {search.get('year') ?? new Date(Date.now()).getFullYear()}
+          Monthly Collection computation for year {props.year}
         </div>
       </CardFooter>
     </Card>
@@ -365,6 +432,96 @@ function RenderYearlyBills(props: { payload: Array<CollectionRecords['bills_per_
       <CardFooter>
         <div className="flex w-full items-start gap-2 text-sm">
           Yearly Collected Bills for 5 years
+        </div>
+      </CardFooter>
+    </Card>
+  )
+}
+function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners_per_brgy']>, total: number }) {
+  const exportRef = useRef<any>(null)
+  const chartSetup = useMemo(() => {
+    const config = props.payload?.map((item, idx) => {
+      return {
+        label: (item.district as any)?.replace(/\s+/g, "_"),
+        properties: {
+          label: item.district,
+          color: `var(--chart-${idx + 1})`
+        }
+      }
+    })
+
+    const result = config?.reduce((acc, item) => {
+      acc[`${item.label}`] = item.properties
+      return acc
+    }, {})
+    
+    return {
+      config: result as ChartConfig,
+      data:
+        props.payload?.map((item) => ({
+          brgy: item.district,
+          accounts: item.total,
+          fill: `var(--color-${(item.district as any)?.replaceAll(' ', '_')})`
+        })) || []
+    }
+
+  }, [props.payload])
+
+
+  const handleSaveImage = async () => {
+    if (!exportRef.current) return
+
+    try {
+      // backgroundColor prevents transparent PNGs from looking blank in dark/light viewers
+      const dataUrl = await toPng(exportRef.current, {
+        cacheBust: true,
+        pixelRatio: 2, // crisp output for sharing
+        backgroundColor: '#ffffff'
+      })
+
+      const link = document.createElement('a')
+      link.download = `water-billing-report-${Date.now()}.png`
+      link.href = dataUrl
+      link.click()
+    } catch (err) {
+      console.error('Failed to export image:', err)
+    }
+  }
+
+  return (
+    <Card ref={exportRef}>
+      <CardHeader>
+        <CardTitle>Accounts</CardTitle>
+        <CardDescription>Concessioners with active accounts</CardDescription>
+        <CardAction>
+          <Button onClick={() => handleSaveImage()} variant="outline" size="icon-sm">
+            <SaveIcon />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer
+          config={chartSetup.config}
+          className="mx-auto aspect-square max-h-[250px] [&_.recharts-text]:fill-background"
+        >
+          <PieChart>
+            <ChartTooltip content={<ChartTooltipContent nameKey="brgy" hideLabel />} />
+            <Pie data={chartSetup.data} dataKey="accounts">
+              <LabelList
+                dataKey="brgy"
+                className="fill-background"
+                stroke="none"
+                fontSize={12}
+                //@ts-ignore
+                formatter={(value) => chartSetup.config[value as keyof typeof chartSetup.config]?.label}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+      </CardContent>
+      <CardFooter>
+        <div className="flex w-full items-start gap-2 text-sm">
+          Total Accounts Registered {props.total}
         </div>
       </CardFooter>
     </Card>

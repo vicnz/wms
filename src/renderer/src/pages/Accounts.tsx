@@ -1,12 +1,12 @@
 import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import pb from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { AccountColumns } from '@/components/columns/accounts'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, UserPenIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RefreshCcw, UserPenIcon } from 'lucide-react'
 import { PageBreadcrumb } from '@/components/breadcrumb'
 import { LocalSearch } from '@/components/search'
 
@@ -51,6 +51,7 @@ export const loader = async ({ request }) => {
 
 export default function Accounts() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
+  const navigate = useNavigate();
 
   const [_, setSearchParams] = useSearchParams()
 
@@ -75,6 +76,10 @@ export default function Accounts() {
                 ]}
               />
               <div className="flex-1"></div>
+              <Button variant="outline" onClick={() => navigate(0)}>
+                <RefreshCcw />
+                <span>Reload</span>
+              </Button>
               <Button asChild>
                 <Link to="/account/new">
                   <UserPenIcon /> New Account

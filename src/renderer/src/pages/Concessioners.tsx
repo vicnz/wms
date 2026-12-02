@@ -1,10 +1,10 @@
 import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
-import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
+import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 import pb from '@lib/db'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, UserPlus2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RefreshCcw, UserPlus2 } from 'lucide-react'
 import { DataTable } from '@/components/datatable'
 import { ConcessionColumns } from '@/components/columns/concessioners'
 import { LocalSearch } from '@/components/search'
@@ -52,7 +52,7 @@ export const loader = async ({ request }) => {
 
 export default function Concessioners() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
-
+  const navigate = useNavigate();
   const [_, setSearchParams] = useSearchParams()
 
   const handlePageChange = (newPage: number) => {
@@ -76,6 +76,10 @@ export default function Concessioners() {
                 ]}
               />
               <div className="flex-1"></div>
+              <Button variant="outline" onClick={() => navigate(0)}>
+                <RefreshCcw />
+                <span>Reload</span>
+              </Button>
               <Button asChild className="">
                 <Link to="/concessioner/new">
                   <UserPlus2 /> Register Client
