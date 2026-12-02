@@ -157,6 +157,18 @@ function createWindow(): void {
     }
   })
 
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    // Block Ctrl+R / Cmd+R (including Ctrl+Shift+R)
+    if ((input.control || input.meta) && input.key.toLowerCase() === 'r') {
+      event.preventDefault();
+    }
+
+    // Optional: Also block F5
+    if (input.key === 'F5') {
+      event.preventDefault();
+    }
+  });
+
   //initialize Electron Router
   registerRoute({
     id: 'main',
