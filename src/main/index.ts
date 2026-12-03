@@ -108,8 +108,8 @@ function stopPocketBase(): void {
 }
 
 process.on('uncaughtException', (error) => {
-  dialog.showErrorBox('Startup Error', error.stack || error.message);
-});
+  dialog.showErrorBox('Startup Error', error.stack || error.message)
+})
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -160,14 +160,14 @@ function createWindow(): void {
   mainWindow.webContents.on('before-input-event', (event, input) => {
     // Block Ctrl+R / Cmd+R (including Ctrl+Shift+R)
     if ((input.control || input.meta) && input.key.toLowerCase() === 'r') {
-      event.preventDefault();
+      event.preventDefault()
     }
 
     // Optional: Also block F5
     if (input.key === 'F5') {
-      event.preventDefault();
+      event.preventDefault()
     }
-  });
+  })
 
   //initialize Electron Router
   registerRoute({

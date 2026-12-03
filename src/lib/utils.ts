@@ -1,4 +1,13 @@
-import { endOfMonth, endOfYear, format, startOfMonth, startOfYear } from 'date-fns'
+import {
+  endOfMonth,
+  endOfYear,
+  format,
+  startOfMonth,
+  startOfYear,
+  endOfQuarter,
+  startOfQuarter
+} from 'date-fns'
+
 import { z } from 'zod'
 //checks value if its empty
 export function isEmpty(value: unknown): boolean {
@@ -117,4 +126,57 @@ export function formatCompactPeso(
   return `${sign}${prefixPeso ? '₱' : ''}${abs.toLocaleString('en-PH', {
     maximumFractionDigits: 2
   })}`
+}
+
+export type DateRangeMode = 'quarterly' | 'month'
+
+export interface DateRangeParams {
+  year: number
+  mode?: DateRangeMode
+  month?: number // 1 - 12
+  quarter?: number // 1 - 4
+}
+
+export interface DateRange {
+  start: Date
+  end: Date
+}
+
+export function getDateRange({ year, mode, month, quarter }: DateRangeParams): DateRange {
+  if (mode === 'quarterly') {
+    if (!quarter || quarter < 1 || quarter > 4) {
+      throw new Error("`quarter` must be between 1 and 4 when mode is 'quarterly'.")
+    }
+    // Q1 -> month index 0 (Jan), Q2 -> 3 (Apr), Q3 -> 6 (Jul), Q4 -> 9 (Oct)
+    const quarterAnchor = new Date(year, (quarter - 1) * 3, 1)
+    return {
+      start: startOfQuarter(quarterAnchor),
+      end: endOfQuarter(quarterAnchor)
+    }
+  }
+
+  if (mode === 'month') {
+    if (!month || month < 1 || month > 12) {
+      throw new Error("`month` must be between 1 and 12 when mode is 'month'.")
+    }
+    const monthAnchor = new Date(year, month - 1, 1)
+    return {
+      start: startOfMonth(monthAnchor),
+      end: endOfMonth(monthAnchor)
+    }
+  }
+
+  const yearAnchor = new Date(year, 0, 1)
+  return {
+    start: startOfYear(yearAnchor),
+    end: endOfYear(yearAnchor)
+  }
+}
+
+export function getMonthsInQuarter(quarter) {
+  if (quarter < 1 || quarter > 4) {
+    throw new RangeError('Quarter must be between 1 and 4')
+  }
+  const startMonth = (quarter - 1) * 3 + 1
+  return [startMonth, startMonth + 1, startMonth + 2]
 }

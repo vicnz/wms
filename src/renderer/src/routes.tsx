@@ -13,6 +13,7 @@ import Payment, { loader as getPayments } from './pages/Payment'
 import Rates, { loader as getRates } from './pages/Rates'
 import RateSingle, { loader as getRate } from './pages/Rates.id'
 import Invoice, { loader as getInvoice } from './pages/Invoice'
+import Reports, { loader as getReport } from './pages/Reports'
 import PaymentSingle, { loader as getPayment } from './pages/Payment.id'
 import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
@@ -114,6 +115,12 @@ export default function AppRouterManager() {
               path="/invoice/:reading/:account"
               element={<Invoice />}
               loader={getInvoice}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
+            />
+            <Route
+              path="/reports"
+              element={<Reports />}
+              loader={getReport}
               hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route path="*" element={<PageNotFound />} />

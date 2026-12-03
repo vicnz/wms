@@ -57,10 +57,9 @@ const navigation = [
     icon: CoinsIcon
   },
   {
-    url: '#',
+    url: '/reports',
     label: 'Reports',
-    icon: SheetIcon,
-    disabled: true
+    icon: SheetIcon
   },
   {
     separator: true
@@ -137,12 +136,8 @@ export function AppSidebar() {
                       : ''
                   )}
                 >
-                  <SidebarMenuButton asChild disabled={item.disabled == true}>
-                    <Link
-                      to={item.url!}
-                      className={cn(item.disabled == true ? 'disabled text-muted-foreground' : '')}
-                      title={item.disabled === true ? 'Feature is still in development' : undefined}
-                    >
+                  <SidebarMenuButton asChild>
+                    <Link to={item.url!}>
                       {item.icon && <item.icon />}
                       <span>{item.label}</span>
                     </Link>

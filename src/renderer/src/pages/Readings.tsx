@@ -71,7 +71,7 @@ export async function loader({ request }) {
 
 export default function ReadingsPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
-  const navigate = useNavigate();
+  const navigate = useNavigate()
   const [_, setSearchParams] = useSearchParams()
 
   const handlePageChange = (newPage: number) => {

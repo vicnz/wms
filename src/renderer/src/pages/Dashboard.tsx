@@ -70,7 +70,7 @@ export async function loader({ request }) {
       data += item.total as unknown as number
       return data
     }, 0)
-    
+
     const total_current_year = monthly?.reduce(
       (data, item) => {
         data.balance += item.remaining as number
@@ -120,7 +120,6 @@ export default function HomePage() {
   const data = useLoaderData<typeof loader>()
   const navigate = useNavigate()
 
-
   return (
     <ProtectedRoute>
       <div className="h-screen w-screen grid place-items-center">
@@ -144,7 +143,7 @@ export default function HomePage() {
                   payload={data?.monthly_bill || []}
                   year={data.current_year as number}
                 />
-                <RenderAccounts payload={data?.accounts_per} total={data.accounts}/>
+                <RenderAccounts payload={data?.accounts_per} total={data.accounts} />
               </div>
               <div className="flex flex-col gap-2">
                 <RenderYearlyBills payload={data?.yearly_bill || []} />
@@ -437,12 +436,15 @@ function RenderYearlyBills(props: { payload: Array<CollectionRecords['bills_per_
     </Card>
   )
 }
-function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners_per_brgy']>, total: number }) {
+function RenderAccounts(props: {
+  payload: Array<CollectionRecords['concessioners_per_brgy']>
+  total: number
+}) {
   const exportRef = useRef<any>(null)
   const chartSetup = useMemo(() => {
     const config = props.payload?.map((item, idx) => {
       return {
-        label: (item.district as any)?.replace(/\s+/g, "_"),
+        label: (item.district as any)?.replace(/\s+/g, '_'),
         properties: {
           label: item.district,
           color: `var(--chart-${idx + 1})`
@@ -454,7 +456,7 @@ function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners
       acc[`${item.label}`] = item.properties
       return acc
     }, {})
-    
+
     return {
       config: result as ChartConfig,
       data:
@@ -464,9 +466,7 @@ function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners
           fill: `var(--color-${(item.district as any)?.replaceAll(' ', '_')})`
         })) || []
     }
-
   }, [props.payload])
-
 
   const handleSaveImage = async () => {
     if (!exportRef.current) return
@@ -488,6 +488,7 @@ function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners
     }
   }
 
+  console.log(chartSetup.data)
   return (
     <Card ref={exportRef}>
       <CardHeader>
@@ -506,14 +507,14 @@ function RenderAccounts(props: { payload: Array<CollectionRecords['concessioners
         >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent nameKey="brgy" hideLabel />} />
-            <Pie data={chartSetup.data} dataKey="accounts">
+            <Pie data={chartSetup.data} dataKey="accounts" nameKey={'brgy'}>
               <LabelList
                 dataKey="brgy"
                 className="fill-background"
                 stroke="none"
                 fontSize={12}
                 //@ts-ignore
-                formatter={(value) => chartSetup.config[value as keyof typeof chartSetup.config]?.label}
+                // formatter={(value) => chartSetup.config[value as keyof typeof chartSetup.config]?.label}
               />
             </Pie>
           </PieChart>

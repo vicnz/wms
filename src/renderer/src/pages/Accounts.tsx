@@ -51,7 +51,7 @@ export const loader = async ({ request }) => {
 
 export default function Accounts() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   const [_, setSearchParams] = useSearchParams()
 

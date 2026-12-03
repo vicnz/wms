@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
@@ -51,49 +51,51 @@ export default function LoginPage() {
               <CardTitle className="text-xl font-black">Welcome back</CardTitle>
               <CardDescription>Login with your registered email and password</CardDescription>
             </CardHeader>
-            <CardContent>
-              <FieldGroup>
-                <Controller
-                  control={form.control}
-                  name="email"
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel>Email</FieldLabel>
-                      <Input
-                        {...field}
-                        placeholder="johndoe@example.com"
-                        aria-invalid={fieldState.invalid}
-                      />
-                    </Field>
-                  )}
-                />
-                <Controller
-                  control={form.control}
-                  name="password"
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      {/* <div className="flex items-center">
+            <CardContent className="space-y-3">
+              <Controller
+                control={form.control}
+                name="email"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel>Email</FieldLabel>
+                    <Input
+                      {...field}
+                      placeholder="johndoe@example.com"
+                      aria-invalid={fieldState.invalid}
+                    />
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="password"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    {/* <div className="flex items-center">
                       <FieldLabel htmlFor="password">Password</FieldLabel>
                       <a href="/" className="ml-auto text-sm underline-offset-4 hover:underline">
                         Forgot your password?
                       </a>
                     </div> */}
-                      <FieldLabel>Password</FieldLabel>
-                      <Input {...field} type="password" />
-                    </Field>
-                  )}
-                />
-                <Field>
-                  <Button onClick={() => form.handleSubmit(onSubmit)()}>Login</Button>
-                </Field>
-
-                {/* <Field>
-                    <Button type="submit">Login</Button>
-                    <FieldDescription className="text-center">
-                      Don&apos;t have an account? <a href="#">Sign up</a>
-                    </FieldDescription>
-                  </Field> */}
-              </FieldGroup>
+                    <FieldLabel>Password</FieldLabel>
+                    <Input
+                      {...field}
+                      type="password"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          form.handleSubmit(onSubmit)()
+                        }
+                      }}
+                    />
+                  </Field>
+                )}
+              />
+              <div className="h-2"></div>
+              <Field>
+                <Button onClick={() => form.handleSubmit(onSubmit)()} className="h-12">
+                  LOGIN
+                </Button>
+              </Field>
             </CardContent>
           </Card>
           {/* <FieldDescription className="px-6 text-center">

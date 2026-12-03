@@ -29,7 +29,12 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText
+} from '@/components/ui/input-group'
 
 export const loader = async ({ params }) => {
   const db = pb.getInstance()
@@ -313,7 +318,7 @@ export default function RatesItem() {
                               <Field data-invalid={fieldState.invalid}>
                                 <InputGroup>
                                   <InputGroupAddon>
-                                    <InputGroupText className='text-primary'>Rate</InputGroupText>
+                                    <InputGroupText className="text-primary">Rate</InputGroupText>
                                   </InputGroupAddon>
                                   <InputGroupInput {...field} type="number" />
                                 </InputGroup>
@@ -327,7 +332,7 @@ export default function RatesItem() {
                               <Field data-invalid={fieldState.invalid}>
                                 <InputGroup>
                                   <InputGroupAddon>
-                                    <InputGroupText className='text-primary'>Cost</InputGroupText>
+                                    <InputGroupText className="text-primary">Cost</InputGroupText>
                                   </InputGroupAddon>
                                   <InputGroupInput {...field} type="number" />
                                 </InputGroup>

@@ -39,7 +39,7 @@ export default function PaymentPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
 
   const [_, setSearchParams] = useSearchParams()
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {

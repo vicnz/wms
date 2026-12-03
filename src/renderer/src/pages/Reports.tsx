@@ -1,0 +1,177 @@
+import { PageBreadcrumb } from '@/components/breadcrumb'
+import Layout from '@/components/layouts/default'
+import ProtectedRoute from '@/components/protected-route'
+import { AppSidebar } from '@/components/sidebars/default'
+import { Button } from '@/components/ui/button'
+import { RefreshCcw } from 'lucide-react'
+import { useLoaderData, useNavigate } from 'react-router-dom'
+import pb from '@lib/db'
+import { CollectionRecords } from '@lib/db.types'
+import { getMonthsInQuarter } from '@lib/utils'
+import { Empty, EmptyContent, EmptyTitle } from '@/components/ui/empty'
+import { computeKpis, numberOrZero } from '@/components/reports/utils'
+import { FilterComponent } from '@/components/reports/filter'
+import { RenderReportViewer } from '@/components/reports/pdf-wrapper'
+
+type mode = 'quarterly' | 'monthly' | 'year'
+
+export async function loader({ request }) {
+  const url = new URL(request.url)
+  const year = Number(url.searchParams.get('year')) ?? new Date(Date.now()).getFullYear()
+  const mode = url.searchParams.get('mode') as mode | null
+  const date = url.searchParams.get('date') ?? new Date(Date.now()).toISOString()
+  //
+  const month = Number(url.searchParams.get('month')) || undefined
+  const quarter = Number(url.searchParams.get('quarter')) || undefined
+
+  try {
+    const client = pb.getInstance()
+    const filter: string[] = []
+
+    if (mode === 'monthly' && month !== null && month !== undefined) {
+      filter.push(`month = '${month}'`)
+    }
+    if (mode === 'quarterly' && quarter !== null) {
+      const quarterVal = getMonthsInQuarter(quarter || 1)
+      const result = quarterVal.map((item) => `month = ${item}`)
+      filter.push(`(${result.join(' || ')})`)
+    }
+
+    const requests = [
+      await client.collection('bills_per_month').getFullList({
+        filter: `year = '${year}' ${filter.length > 0 ? '&& ' + filter.join('&&') : ''}`
+      }),
+      await client.collection('bills_per_year').getList(1, 5, {
+        filter: `year = ${year}`
+      }),
+      await client.collection('concessioners_per_brgy').getFullList({})
+    ]
+
+    const values = await Promise.all(requests)
+
+    const monthly = values[0] as unknown as Array<CollectionRecords['bills_per_month']>
+    const annually = (values[1] as any).items
+    const accounts = values[2] as unknown as Array<CollectionRecords['concessioners_per_brgy']>
+
+    const total_accounts = accounts.reduce((sum, account) => sum + numberOrZero(account.total), 0)
+
+    const total_current_year = monthly?.reduce(
+      (data, item) => {
+        data.balance += numberOrZero(item.remaining)
+        data.accounted += numberOrZero(item.total_paid)
+        return data
+      },
+      {
+        balance: 0,
+        accounted: 0
+      }
+    )
+    const total_all_years = annually?.reduce(
+      (data, item) => {
+        data.balance += numberOrZero(item.remaining)
+        data.accounted += numberOrZero(item.total_paid)
+        return data
+      },
+      {
+        balance: 0,
+        accounted: 0
+      }
+    )
+
+    const kpis = computeKpis(monthly, total_accounts)
+
+    return {
+      meta: {
+        year,
+        month,
+        mode,
+        quarter,
+        date
+      },
+      kpis,
+      monthly_bill: monthly,
+      yearly_bill: annually,
+      accounts: total_accounts,
+      accounts_per: accounts,
+      monthly_summary: total_current_year as { balance: number; accounted: number },
+      total_summary: total_all_years as { balance: number; accounted: number }
+    }
+  } catch (error) {
+    console.log(error)
+    return undefined
+  }
+}
+
+export type loaderData = Awaited<ReturnType<typeof loader>>
+
+export default function Reports() {
+  const navigate = useNavigate()
+  const data = useLoaderData<typeof loader>()
+
+  return (
+    <>
+      <ProtectedRoute>
+        <div className="h-screen w-screen grid place-items-center">
+          <Layout
+            Sidebar={<AppSidebar />}
+            Header={
+              <>
+                <PageBreadcrumb
+                  breadcrumb={[
+                    { title: 'Dashboard', url: '/' },
+                    { title: 'Reports', active: true }
+                  ]}
+                />
+                <div className="flex-1"></div>
+                <Button variant="outline" onClick={() => navigate(0)}>
+                  <RefreshCcw />
+                  <span>Reload</span>
+                </Button>
+              </>
+            }
+          >
+            <div className="px-6 py-4 space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-2">
+                <div>
+                  <FilterComponent data={data} />
+                </div>
+                <div className=" h-[calc(100svh-115px)]">
+                  {!data ? (
+                    <Empty className="border border-dashed">
+                      <EmptyContent>
+                        <EmptyTitle>No Data</EmptyTitle>
+                      </EmptyContent>
+                    </Empty>
+                  ) : (
+                    <RenderReportViewer
+                      meta={{
+                        type: data.meta.mode || 'year',
+                        year: data.meta.year,
+                        month: data.meta.month,
+                        quarter: data.meta.quarter
+                      }}
+
+                      report={{
+                        kpis: {
+                          accounts: data.kpis?.accounts,
+                          averageCollectionPerAccount: data?.kpis?.averageCollectionPerAccount,
+                          billed: data?.kpis?.billed,
+                          collected: data?.kpis?.collected,
+                          collectionRate: data?.kpis?.collectionRate,
+                          outstanding: data?.kpis?.outstanding,
+                          outstandingRate: data?.kpis?.outstandingRate
+                        },
+                        accounts: data.accounts_per,
+                        bills: data.monthly_bill
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </Layout>
+        </div>
+      </ProtectedRoute>
+    </>
+  )
+}
