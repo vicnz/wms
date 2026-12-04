@@ -1,117 +1,22 @@
-import dotenv from 'dotenv'
-import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, shell, BrowserWindow, dialog } from 'electron'
 import path, { join } from 'path'
+import dotenv from 'dotenv'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/favicon.ico?asset'
 import { registerRoute } from '../lib/electron-router-dom'
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { setupAutoUpdater } from './auto-updater'
-import fs from 'node:fs'
 import log from 'electron-log/main'
+import { startPocketBase, stopPocketBase } from './database-setup'
+import electronUpdater, { type AppUpdater } from 'electron-updater'
+const { autoUpdater }: { autoUpdater: AppUpdater } = electronUpdater
 
 const ENV_PATH = app.isPackaged
-  ? path.join(process.resourcesPath, '.env')
-  : path.join(process.cwd(), '.env')
-dotenv.config({ path: ENV_PATH })
+    ? path.join(app.getPath('userData'), 'data', '.env')
+    : path.join(process.cwd(), '.env')
 
-const BINARY_PATH = !app.isPackaged
-  ? join(process.cwd(), 'database', 'pocketbase.exe')
-  : join(process.resourcesPath, 'data', 'pocketbase.exe')
-const MIGRATIONS_PATH = !app.isPackaged
-  ? join(process.cwd(), 'database', 'pb_migrations')
-  : join(process.resourcesPath, 'data', 'pb_migrations')
-const DATA_PATH = !app.isPackaged
-  ? join(process.cwd(), 'database', 'pb_data')
-  : join(app.getPath('userData'), 'data', 'pb_data')
+export const DOTENV = dotenv.config({ path: ENV_PATH })
 
-let pocketbase: ChildProcess | undefined
 let forceClose = false
-
-//pocketbase
-function createInitialSuperuser(binaryPath: string, dataDir: string): void {
-  if (fs.existsSync(join(dataDir, 'data.db'))) return
-
-  const email = process.env.MAIN_VITE_POCKETBASE_SUPERUSER_EMAIL
-  const password = process.env.MAIN_VITE_POCKETBASE_SUPERUSER_PASSWORD
-
-  if (!email || !password) {
-    throw new Error(
-      'POCKETBASE_SUPERUSER_EMAIL and POCKETBASE_SUPERUSER_PASSWORD are required before initializing a new local PocketBase database.'
-    )
-  }
-
-  const result = spawnSync(
-    binaryPath,
-    ['superuser', 'create', email, password, `--dir=${dataDir}`],
-    {
-      windowsHide: true,
-      encoding: 'utf8'
-    }
-  )
-
-  if (result.error || result.status !== 0) {
-    log.error(
-      `Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`
-    )
-    throw new Error(
-      `Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`
-    )
-  }
-}
-
-async function startPocketBase(): Promise<void> {
-  const isDev = !app.isPackaged
-
-  const configuredAddress = process.env.VITE_POCKETBASE_URL
-
-  if (!configuredAddress) {
-    log.error('POCKETBASE_URL is required.')
-    throw new Error('POCKETBASE_URL is required.')
-  }
-
-  const pocketbaseUrl = configuredAddress.startsWith('http')
-    ? configuredAddress
-    : `http://${configuredAddress}`
-  const pocketbaseAddress = new URL(pocketbaseUrl).host
-
-  fs.mkdirSync(DATA_PATH, { recursive: true })
-
-  if (!isDev) {
-    createInitialSuperuser(BINARY_PATH, DATA_PATH)
-  }
-
-  pocketbase = spawn(
-    BINARY_PATH,
-    [
-      'serve',
-      `--http=${pocketbaseAddress}`,
-      `--dir=${DATA_PATH}`,
-      `--migrationsDir=${MIGRATIONS_PATH}`
-    ],
-    {
-      windowsHide: true,
-      stdio: 'inherit'
-    }
-  )
-
-  for (let attempt = 0; attempt < 50; attempt++) {
-    try {
-      const response = await fetch(`${pocketbaseUrl}/api/health`)
-      if (response.ok) return
-    } catch (error) {
-      //Pocketbase is still starting
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  throw new Error('Pocketbase did not become ready in time')
-}
-
-function stopPocketBase(): void {
-  if (pocketbase && !pocketbase.killed) {
-    pocketbase.kill()
-  }
-}
 
 //error logger
 log.transports.file.resolvePathFn = () => {
@@ -123,9 +28,7 @@ log.transports.file.resolvePathFn = () => {
 }
 
 log.transports.file.level = 'error'
-
 log.errorHandler.startCatching()
-
 process.on('uncaughtException', (error) => {
   dialog.showErrorBox('Startup Error', error.stack || error.message)
   log.error('Failed during startup:', error)
@@ -224,6 +127,14 @@ if (hasSingleInstanceLock) {
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return
 
+  if (DOTENV.error) {
+    dialog.showErrorBox(
+      'Configuration Error',
+      'Could not load the configuration file, please consult with the developer. It looks like you tried to install this without consulting first with the developer\n\r	ԅ(≖‿≖ԅ)',
+    )
+    app.quit()
+    return;
+  }
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.vicnz.wms')
 
@@ -231,10 +142,17 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
 
-  await startPocketBase()
+  try {
+    await startPocketBase();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    log.error('PocketBase startup failed', error);
+    dialog.showErrorBox("PocketBase Startup Error", message);
+    app.quit();
+    return;
+  }
+
   createWindow()
 
   app.on('activate', function () {

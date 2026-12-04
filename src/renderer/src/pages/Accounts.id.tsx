@@ -41,6 +41,7 @@ import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { customAlphabet } from 'nanoid'
 import { format } from 'date-fns'
 import { toast } from 'react-toastify'
+import logger from 'electron-log/renderer'
 
 const generate_account_id = customAlphabet(`0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`, 20)
 
@@ -65,6 +66,7 @@ export const loader = async ({ params }) => {
     }
   } catch (error) {
     console.log(error)
+    logger.error('Failed to fetch accounts', error)
     //@ts-ignore
     return { data: undefined }
   }
@@ -191,7 +193,7 @@ export default function AccountsItem() {
         return
       } catch (error) {
         console.log(error)
-        toast.error('Failed to save data, please try again')
+        toast.error('Save Error, please try again')
         return
       }
     }
@@ -203,9 +205,6 @@ export default function AccountsItem() {
   const district = form.watch('service_address.district')
   const bill_district = form.watch('billing_address.district')
 
-  useEffect(() => {
-    console.log(form.formState.errors)
-  }, [form.formState.errors])
 
   return (
     <>

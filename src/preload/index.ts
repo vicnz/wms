@@ -3,8 +3,10 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api = {
-  checkForUpdate: () => ipcRenderer.invoke('check-for-updates'),
-  externalLink: (url: string) => shell.openExternal(url)
+  checkForUpdate: () => {
+    return ipcRenderer.invoke('check-for-updates')
+  },
+  externalLink: (url: string) => shell.openExternal(url),
 }
 
 export type ApiType = typeof api

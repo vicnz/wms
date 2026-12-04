@@ -23,6 +23,10 @@ extraResources:
 win:
   executableName: WMS
 nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
@@ -50,5 +54,7 @@ npmRebuild: false
 publish:
   provider: github
   releaseType: draft
+  repo: wms
+  owner: vicnz
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/
