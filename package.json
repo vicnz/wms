@@ -1,6 +1,6 @@
 {
-  "name": "wms",
-  "version": "0.2.2",
+  "name": "WMS",
+  "version": "0.3.0",
   "displayName": "WMS",
   "description": "WMS or the Water Management Tools is basic water bill and payment management tools to manage and track balances of water wages. Highly useful for district level management such as local water works management etc.",
   "main": "./out/main/index.js",
@@ -22,7 +22,8 @@
     "build:linux": "electron-vite build && electron-builder --linux",
     "pocketbase:run": ".\\database\\pocketbase.exe serve",
     "pocketbase:types": "npx pocketbase-typegen --db ./database/pb_data/data.db --out ./src/lib/db.types.ts",
-    "version-update": "git tag v1.0.0 && git push origin v1.0.0"
+    "package:win": "npm run build && electron-builder --win --config electron-builder.yml",
+    "version-update": "node -e \"const {version}=require('./package.json'); const {execFileSync}=require('node:child_process'); const tag='v'+version; execFileSync('git',['tag',tag],{stdio:'inherit'}); execFileSync('git',['push','origin',tag],{stdio:'inherit'});\""
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
@@ -79,28 +80,6 @@
     "vite": "^7.2.6"
   },
   "build": {
-    "extraResources": [
-      {
-        "from": "database/pocketbase.exe",
-        "to": "data/pocketbase.exe"
-      },
-      {
-        "from": ".env",
-        "to": ".env"
-      },
-      {
-        "from": "database/pb_migrations",
-        "to": "data/pb_migrations"
-      },
-      {
-        "from": "database/pb_hooks",
-        "to": "data/pb_hooks"
-      },
-      {
-        "from": "database/pb_public",
-        "to": "data/pb_public"
-      }
-    ],
     "appId": "com.vicnz.wms",
     "publish": [
       {
