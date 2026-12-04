@@ -9,6 +9,7 @@ import z from 'zod'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import AppIcon from '@/assets/icon.png'
+import logger from 'electron-log/renderer.js'
 
 const credentials = z.object({
   email: z.email(),
@@ -30,7 +31,8 @@ export default function LoginPage() {
     try {
       await signIn(save.email, save.password)
       navigate('/')
-    } catch {
+    } catch(error) {
+      logger.error("Login Error", error instanceof Error ? error.message : 'Error Occurred')
       toast('Error Logging In, please try again', {
         position: 'top-center',
         type: 'error'
