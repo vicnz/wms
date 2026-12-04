@@ -11,6 +11,15 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
   - resources/**
+extraResources:
+  - from: database/pocketbase.exe
+    to: data/pocketbase.exe
+  - from: database/pb_migrations
+    to: data/pb_migrations
+  - from: database/pb_hooks
+    to: data/pb_hooks
+  - from: database/pb_public
+    to: data/pb_public
 win:
   executableName: WMS
 nsis:

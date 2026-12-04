@@ -84,7 +84,7 @@ migrate(
       record.set('description', item.description)
       record.set('group', item.group)
       record.set('values', item.values)
-      record.set('type'.item.type)
+      record.set('type', item.type)
 
       app.save(record)
     }

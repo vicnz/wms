@@ -7,6 +7,7 @@ import { registerRoute } from '../lib/electron-router-dom'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { setupAutoUpdater } from './auto-updater'
 import fs from 'node:fs'
+import log from 'electron-log/main'
 
 const ENV_PATH = app.isPackaged
   ? path.join(process.resourcesPath, '.env')
@@ -26,6 +27,7 @@ const DATA_PATH = !app.isPackaged
 let pocketbase: ChildProcess | undefined
 let forceClose = false
 
+//pocketbase
 function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   if (fs.existsSync(join(dataDir, 'data.db'))) return
 
@@ -48,6 +50,9 @@ function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   )
 
   if (result.error || result.status !== 0) {
+    log.error(
+      `Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`
+    )
     throw new Error(
       `Failed to create the initial PocketBase superuser: ${result.error?.message ?? result.stderr}`
     )
@@ -60,6 +65,7 @@ async function startPocketBase(): Promise<void> {
   const configuredAddress = process.env.VITE_POCKETBASE_URL
 
   if (!configuredAddress) {
+    log.error('POCKETBASE_URL is required.')
     throw new Error('POCKETBASE_URL is required.')
   }
 
@@ -92,7 +98,7 @@ async function startPocketBase(): Promise<void> {
     try {
       const response = await fetch(`${pocketbaseUrl}/api/health`)
       if (response.ok) return
-    } catch {
+    } catch (error) {
       //Pocketbase is still starting
     }
 
@@ -107,8 +113,22 @@ function stopPocketBase(): void {
   }
 }
 
+//error logger
+log.transports.file.resolvePathFn = () => {
+  if (app.isPackaged) {
+    return path.join(app.getPath('userData'), 'logs', 'error.log')
+  } else {
+    return path.join(process.cwd(), 'logs', 'error.log')
+  }
+}
+
+log.transports.file.level = 'error'
+
+log.errorHandler.startCatching()
+
 process.on('uncaughtException', (error) => {
   dialog.showErrorBox('Startup Error', error.stack || error.message)
+  log.error('Failed during startup:', error)
 })
 
 function createWindow(): void {
@@ -214,7 +234,6 @@ app.whenReady().then(async () => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
-  //setup logo
   await startPocketBase()
   createWindow()
 
