@@ -129,7 +129,7 @@ export default function PaymentDetails() {
 
     try {
       const client = pb.getInstance()
-      await client.collection('payments').create({
+      const result = await client.collection('payments').create({
         bill: bill?.id!,
         date: values.date,
         amount: values.amount,
