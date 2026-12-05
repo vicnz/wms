@@ -5,7 +5,7 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, SaveIcon, SearchIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react'
 import { Controller, useForm, UseFormReturn } from 'react-hook-form'
 import { CollectionRecords } from '@lib/db.types'
@@ -39,8 +39,9 @@ import { cn } from 'cn'
 import { toast } from 'react-toastify'
 import { convertToCurrency } from '@lib/formatters'
 import { format } from 'date-fns'
+import { Logger } from '@lib/utils'
 
-export const loader = async ({ params }) => {
+export const loader = async ({ params, request }) => {
   const db = pb.getInstance()
   const id = params.id
 
@@ -51,23 +52,31 @@ export const loader = async ({ params }) => {
   }
 
   try {
-    const result = await db.collection('readings').getOne(id, {
-      expand: 'bills_via_reading'
-    })
+
+    const result = await fetchOnce(`reading:${id || 'new'}:expand=bills_via_reading`, () =>
+      db.collection('readings').getOne(id, {
+        expand: 'bills_via_reading',
+        requestKey: `reading:${id || 'new'}`,
+        signal: request.signal
+      })
+    )
+    
     if (!result) throw 'Empty Result'
-    const account = await db.collection('accounts').getList(1, 1, {
-      filter: `meter.id = '${result.meter}'`
-    })
+    const account = await fetchOnce(`account:${id}`, () =>
+      db.collection('accounts').getList(1, 1, {
+        filter: `meter.id = '${result.meter}'`,
+        requestKey: `account:${id}`,
+        signal: request.signal
+      })
+    )
 
     return {
       data: result,
-      //@ts-ignore
       account: account.items[0] || undefined
     }
   } catch (error) {
-    console.log(error)
-    //@ts-ignore
-    return { data: undefined }
+    Logger.Error(error)
+    return { data: undefined, account: undefined }
   }
 }
 
@@ -86,8 +95,8 @@ const formSchema = z.object({
 type IFormSchema = z.infer<typeof formSchema>
 
 export default function ReadingsData() {
-  const { data, account } = useLoaderData<typeof loader>()
 
+  const { data, account } = useLoaderData<typeof loader>()
   const billIssued = useMemo(() => {
     const expandValues: CollectionRecords['bills'] | null | undefined =
       (data?.expand as any)?.bills_via_reading || null
@@ -141,7 +150,7 @@ export default function ReadingsData() {
         }
         navigate('/readings')
       } catch (error) {
-        console.log(error)
+        Logger.Error("Failed to save reading")
         toast.error('An Error Occurred', {
           position: 'top-center'
         })
@@ -164,7 +173,7 @@ export default function ReadingsData() {
         await client.collection('readings').delete(id)
         navigate('/readings')
       } catch (error) {
-        console.log(error)
+        Logger.Error("Failed to Delete Reading");
         toast.error('Failed to Delete', {
           position: 'top-center'
         })
@@ -204,7 +213,7 @@ export default function ReadingsData() {
                 ]}
               />
               <div className="flex-1"></div>
-              <Button variant="outline" onClick={() => form.handleSubmit(onSave as any)()}>
+              <Button onClick={() => form.handleSubmit(onSave as any)()} disabled={billIssued ? true : false}>
                 <SaveIcon />
                 <span>Save</span>
               </Button>
@@ -261,6 +270,15 @@ export default function ReadingsData() {
                         </Sheet>
                       )}
                     />
+                    {data && data.id && (
+                      <Button
+                        className="my-2"
+                        variant={'link'}
+                        onClick={() => navigate(`/accounts?ref=${account.id}`)}
+                      >
+                        View Account <ArrowUpRight />
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
                 {w_account && !data && (

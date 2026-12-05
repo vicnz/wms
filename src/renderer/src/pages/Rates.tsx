@@ -6,7 +6,8 @@ import ProtectedRoute from '@/components/protected-route'
 import { LocalSearch } from '@/components/search'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
+import { Logger } from '@lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
 
@@ -25,11 +26,14 @@ export async function loader({ request }) {
       filter.push(`group ~ '%${query}%'`)
     }
 
-    const result = await db.collection('rates').getList(page, perPage, {
-      sort: '-updated',
-      requestKey: null,
-      filter: filter.join(' || ')
-    })
+    const result = await fetchOnce(`rates:single`, () =>
+      db.collection('rates').getList(page, perPage, {
+        filter: filter.join(' || '),
+        sort: '-updated',
+        requestKey: `rates:single`,
+        signal: request.signal
+      })
+    )
 
     return {
       data: result.items,
@@ -39,7 +43,7 @@ export async function loader({ request }) {
       totalPages: result.totalPages
     }
   } catch (error) {
-    console.log(error)
+    Logger.Error('Failed to fetch rate', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { data: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { getMonthName } from '@lib/utils'
+import { formatCompactPeso, getMonthName } from '@lib/utils'
 import { CollectionRecords } from '@lib/db.types'
 import { PDFViewer } from '@react-pdf/renderer'
 import { DocumentContent, ReportData } from './document'
@@ -50,9 +50,24 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
       { category: 'Balance', data: [] },
       { category: 'Collected', data: [] }
     ]
+    let billsTableStructure: {
+      head: Array<string>,
+      body: Array<Array<string>>
+    } = {
+      body: [],
+      head: []
+    };
 
     if (report.bills) {
+      billsTableStructure.head = ['year', 'month', 'balance', 'collected']
+      let _rows: string[] = [];
       report.bills.forEach((item) => {
+        _rows = [
+          item?.year?.toString() as string,
+          getMonthName(item.month as number, {short: true}),
+          `PHP ${formatCompactPeso((item.remaining as unknown as number) ?? '0', { prefixPeso: false })}`,
+          `PHP ${formatCompactPeso((item.total_paid as unknown as number) ?? '0', { prefixPeso: false })}`
+        ]
         billsBarChartData[0].data.push({
           color: baseColors[2],
           label: getMonthName(item.month ?? 1),
@@ -63,6 +78,7 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
           label: getMonthName(item.month ?? 1),
           value: Number(item.total_paid ?? 0)
         })
+        billsTableStructure.body.push(_rows);
       })
     }
 
@@ -90,6 +106,12 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
             caption:
               'Geographic distribution of active water consumer accounts across service areas'
           }
+        },
+        {
+          title: 'Records',
+          description:
+            'Displays the number and percentage share of registered water accounts across barangays, zones, or service areas to highlight coverage density and high-demand districts.',
+          table: billsTableStructure
         }
       ],
       kpis: [

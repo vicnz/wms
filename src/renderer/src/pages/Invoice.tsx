@@ -5,7 +5,7 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, ListPlus, SaveIcon, TrashIcon } from 'lucide-react'
 import { Link, redirect, useLoaderData, useNavigate } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import z from 'zod'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
@@ -30,27 +30,35 @@ import { convertToCurrency } from '@lib/formatters'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { toast } from 'react-toastify'
 import { CollectionRecords } from '@lib/db.types'
+import { Logger } from '@lib/utils'
 
-export const loader = async ({ params }) => {
-  const db = pb.getInstance()
-  // const url = new URL(request.url)
+export const loader = async ({ params, request }) => {
   const { account, reading } = params
-
+  
   try {
-    const account_details = await db.collection('accounts').getOne(account, {
-      expand: 'user',
-      requestKey: null
-    })
+    const db = pb.getInstance()
+    const account_details = await fetchOnce(`accounts/${account}?expand=user`, () =>
+      db.collection('accounts').getOne(account, {
+        expand: 'user',
+        requestKey: `accounts/${account}?expand=user`,
+        signal: request.signal
+      })
+    )
 
-    console.log(account_details)
-    const reading_details = await db.collection('readings').getOne(reading, {
-      requestKey: null
-    })
+    const reading_details = await fetchOnce(`readings/${reading}`, () =>
+      db.collection('readings').getOne(reading, {
+        requestKey: `readings/${reading}`,
+        signal: request.signal
+      })
+    )
 
-    const rates = await db.collection('rates').getFullList({
-      filter: `type = '${account_details.type}'`,
-      requestKey: null
-    })
+    const rates = await fetchOnce(`rates?type=${account_details?.type || 'none'}`, () =>
+      db.collection('rates').getFullList({
+        filter: `type = '${account_details.type}'`,
+        requestKey: `rates?type=${account_details?.type || 'none'}`,
+        signal: request.signal
+      })
+    )
 
     return {
       data: {
@@ -65,7 +73,7 @@ export const loader = async ({ params }) => {
       }
     }
   } catch (error) {
-    console.log(error)
+    Logger.Error("Failed To Prepare Invoice", error instanceof Error ? error.message : error)
     redirect('/page-not-found')
     return {
       data: {
@@ -209,7 +217,7 @@ export default function GenerateInvoice() {
               <div className="flex flex-col gap-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Create Bill</CardTitle>
+                    <CardTitle>Generate Bill</CardTitle>
                     <CardDescription>
                       Bill details for the reading #{data.reading?.toUpperCase()}
                     </CardDescription>

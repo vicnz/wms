@@ -5,21 +5,26 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, PhilippinePeso, RefreshCcw } from 'lucide-react'
 import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
-import db from '@lib/db'
+import db, { fetchOnce } from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { PaymentColumns } from '@/components/columns/payments'
+import { Logger } from '@lib/utils'
 
 export async function loader({ request }) {
   const client = db.getInstance()
   const url = new URL(request.url)
   const page = parseInt(url.searchParams.get('page') || '1', 10)
   const perPage = parseInt(url.searchParams.get('perPage') || '10', 10) // 10 rows by default
+  const ref = url.searchParams.get('ref')
 
   try {
-    const result = await client.collection('payments').getList(page, perPage, {
-      requestKey: null
-    })
-
+    const result = await fetchOnce(`payments?expand=bills`, () =>
+      client.collection('payments').getList(page, perPage, {
+        requestKey: `payments?expand=bills`,
+        filter: ref ? `id = '${ref}'` : undefined,
+        signal: request.signal
+      })
+    )
     return {
       items: result.items,
       page: result.page,
@@ -28,6 +33,7 @@ export async function loader({ request }) {
       totalPages: result.totalPages
     }
   } catch (error) {
+    Logger.Error('Failed to fetch payments', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { items: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)

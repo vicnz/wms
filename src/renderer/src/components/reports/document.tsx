@@ -17,6 +17,7 @@ export interface ReportData {
   }>
   sections: Array<{
     title: string
+    subtitle?: string
     description?: string
     chart?:
       | {
@@ -31,7 +32,7 @@ export interface ReportData {
         }
     table?: {
       head: Array<string>
-      body: Array<Array<string | number>>
+      body: Array<Array<string>>
     }
   }>
 }
@@ -75,7 +76,7 @@ export function DocumentContent({ data }: DocumentContentProps) {
 
         <View>
           {data?.sections?.map((item, idx) => (
-            <Section title={item.title} key={idx}>
+            <Section title={item.title} key={idx} subtitle={item.subtitle}>
               {item.chart && item.chart.type === 'bar' && (
                 <View>
                   <GroupedBarChart data={item.chart.data as any} />
@@ -86,29 +87,55 @@ export function DocumentContent({ data }: DocumentContentProps) {
                   <DonutPieChart data={item.chart.data as any} centerLabel="Ratio" sizePt={150} />
                 </View>
               )}
+              {item.table?.body && item.table?.head && (
+                <>
+                  <View>
+                    <View
+                      style={tw(`border-b border-slate-200 flex-row items-center`)}
+                      wrap={false}
+                    >
+                      {item.table.head?.map((item) => (
+                        <Text style={tw('p-2 font-semibold text-[11pt] capitalize')} key={item}>
+                          {item}
+                        </Text>
+                      ))}
+                    </View>
+                    <View>
+                      {item.table.body.map((row, index) => {
+                        //@ts-ignore
+                        const isLast = index === item.table?.body?.length - 1
+                        return (
+                          <View
+                            key={index}
+                            wrap={false}
+                            style={tw(
+                              `flex-row items-center ${!isLast ? 'border-b border-slate-200' : ''} ${
+                                index % 2 === 1 ? 'bg-slate-50' : 'bg-white'
+                              }`
+                            )}
+                          >
+                            {row.map((item, subIdx) => (
+                              <Text key={subIdx} style={tw('p-2 text-[10pt]')}>
+                                {item}
+                              </Text>
+                            ))}
+                          </View>
+                        )
+                      })}
+                    </View>
+                  </View>
+                </>
+              )}
               <Text style={tw('mt-[8pt] text-[10pt] text-[#666666]')}>{item.description}</Text>
             </Section>
           ))}
         </View>
-
-        {/* <View style={tw('mt-[9pt]')}>
-          {data.rows.map((row, idx) => (
-            <View
-              key={idx}
-              style={tw('flex-row justify-between border-b-[0.5pt] border-[#e0e0e0] py-[3.5pt]')}
-            >
-              <Text style={tw('flex-1 text-[9pt]')}>{row.item}</Text>
-              <Text style={tw('font-courier-bold text-[9pt] w-[52pt]')}>{row.amount}</Text>
-              <Text style={tw('w-[34pt] text-right text-[9pt]')}>{row.delta}</Text>
-            </View>
-          ))}
-        </View> */}
       </Page>
     </Document>
   )
 }
 
-function Section(props: PropsWithChildren<{ title: string }>) {
+function Section(props: PropsWithChildren<{ title: string; subtitle?: string }>) {
   return (
     <View style={tw(`mb-[6pt] mt-[6pt]`)}>
       <Text
@@ -118,6 +145,7 @@ function Section(props: PropsWithChildren<{ title: string }>) {
       >
         {props.title}
       </Text>
+      {props.subtitle && <Text style={tw('text-[11pt] text-[#666666]')}>{props.subtitle}</Text>}
       {props.children}
     </View>
   )
