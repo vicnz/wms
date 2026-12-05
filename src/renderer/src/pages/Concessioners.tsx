@@ -2,19 +2,21 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, RefreshCcw, UserPlus2 } from 'lucide-react'
 import { DataTable } from '@/components/datatable'
 import { ConcessionColumns } from '@/components/columns/concessioners'
 import { LocalSearch } from '@/components/search'
 import { PageBreadcrumb } from '@/components/breadcrumb'
+import { Logger } from '@lib/utils'
 
 export const loader = async ({ request }) => {
   const db = pb.getInstance()
   const url = new URL(request.url)
   const query = url.searchParams.get('q')
   const id = url.searchParams.get('id')
+  const ref = url.searchParams.get('ref')
   //pagination
   const page = parseInt(url.searchParams.get('page') || '1', 10)
   const perPage = parseInt(url.searchParams.get('perPage') || '10', 10) // 10 rows by default
@@ -28,13 +30,19 @@ export const loader = async ({ request }) => {
     filter.push(`id = ${id}`)
   }
 
+  if (ref) {
+    filter.push(`id = '${ref}'`)
+  }
+
   try {
-    const result = await db.collection('consessioners').getList(page, perPage, {
-      filter: filter?.join(' && '),
-      expand: 'accounts_via_user',
-      requestKey: null
-    })
-    // return result.items
+    const result = await fetchOnce(`concessinoers?expand=accounts_via_user`, () =>
+      db.collection('consessioners').getList(page, perPage, {
+        filter: filter.length == 1 ? filter[0] : filter?.join(' && '),
+        expand: 'accounts_via_user',
+        requestKey: `concessioners?expand=accounts_via_user`,
+        signal: request.signal
+      })
+    )
     return {
       items: result.items,
       page: result.page,
@@ -43,6 +51,7 @@ export const loader = async ({ request }) => {
       totalPages: result.totalPages
     }
   } catch (error) {
+    Logger.Error('Error fetching concessioners', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { items: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)

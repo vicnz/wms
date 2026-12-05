@@ -5,7 +5,7 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { RefreshCcw } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { CollectionRecords } from '@lib/db.types'
 import { getMonthsInQuarter } from '@lib/utils'
 import { Empty, EmptyContent, EmptyTitle } from '@/components/ui/empty'
@@ -38,13 +38,26 @@ export async function loader({ request }) {
     }
 
     const requests = [
-      await client.collection('bills_per_month').getFullList({
-        filter: `year = '${year}' ${filter.length > 0 ? '&& ' + filter.join('&&') : ''}`
-      }),
-      await client.collection('bills_per_year').getList(1, 5, {
-        filter: `year = ${year}`
-      }),
-      await client.collection('concessioners_per_brgy').getFullList({})
+      await fetchOnce(`bills_per_month:report`, () =>
+        client.collection('bills_per_month').getFullList({
+          filter: `year = '${year}' ${filter.length > 0 ? '&& ' + filter.join('&&') : ''}`,
+          requestKey: `bills_per_month:report`,
+          signal: request.signal
+        })
+      ),
+      await fetchOnce(`bills_per_year:report`, () =>
+        client.collection('bills_per_year').getList(1, 5, {
+          filter: `year = ${year}`,
+          requestKey: `bills_per_year:report`,
+          signal: request.signal
+        })
+      ),
+      await fetchOnce(`concessioner_per_brgy:report`, () =>
+        client.collection('concessioners_per_brgy').getFullList({
+          requestKey: `concessioner_per_brgy:report`,
+          signal: request.signal
+        })
+      )
     ]
 
     const values = await Promise.all(requests)

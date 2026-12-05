@@ -5,7 +5,7 @@ import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
 import { PieChartIcon, ReceiptIcon, SaveIcon, UserIcon } from 'lucide-react'
 import { useLoaderData, useNavigate, Link } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { Controller, useForm } from 'react-hook-form'
 import z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -26,36 +26,62 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { toast } from 'react-toastify'
+import { CollectionRecords } from '@lib/db.types'
+import { Logger } from '@lib/utils'
 
-export const loader = async ({ params }) => {
+export const loader = async ({ params, request }) => {
   const db = pb.getInstance()
   const id = params.id
   const bill = params.bill
 
   try {
-    const bill_details = await db.collection('bills').getOne(bill)
+    const bill_details = await fetchOnce(`bills/${bill || 'none'}`, () =>
+      db.collection('bills').getOne(bill, {
+        requestKey: `bills/${bill || 'none'}`,
+        signal: request.signal
+      })
+    )
     if (!bill_details) {
       return {
         bill: undefined,
-        payment: undefined
+        payment: undefined,
+        account: undefined
       }
     }
+    const account = await fetchOnce(`accounts/${bill_details?.account || 'none'}?expand=user`, () =>
+      db.collection('accounts').getOne(bill_details.account, {
+        expand: 'user',
+        requestKey: `accounts/${bill_details?.account || 'none'}?expand=user`,
+        signal: request.signal
+      })
+    )
+
     if (id === 'new') {
       return {
         bill: bill_details,
+        account: account,
         payment: undefined
       }
     }
-    const payment_details = await db.collection('payments').getOne(id)
+
+    const payment_details = await fetchOnce(`payments/${id || 'none'}`, () =>
+      db.collection('payments').getOne(id, {
+        requestKey: `payments/${id || 'none'}`,
+        signal: request.signal
+      })
+    )
+
     return {
       bill: bill_details,
-      payment: payment_details
+      payment: payment_details,
+      account: account
     }
   } catch (error) {
-    console.log(error)
+    Logger.Error("Failed to fetch payment details", error instanceof Error ? error.message : error)
     return {
       bill: undefined,
-      payment: undefined
+      payment: undefined,
+      account: undefined
     }
   }
 }
@@ -72,8 +98,11 @@ const formSchema = z.object({
 type IFormSchema = z.infer<typeof formSchema>
 
 export default function PaymentDetails() {
-  const { bill, payment } = useLoaderData<typeof loader>()
+  const { bill, payment, account } = useLoaderData<typeof loader>()
   const total = (bill?.base_charge ?? 0) + (bill?.consumption_charge ?? 0) + (bill?.tax ?? 0)
+  const payor_account = account as unknown as Omit<typeof account, 'expand'> & {
+    expand?: { user: CollectionRecords['consessioners'] | null }
+  }
 
   const form = useForm<IFormSchema>({
     //@ts-ignore
@@ -108,6 +137,9 @@ export default function PaymentDetails() {
         method: values?.method,
         transaction_ref: values?.transaction?.trim()
       })
+      // await client.collection('receipts').create({
+      //   payor: account?.expand?.
+      // })
       navigate('/billings')
     } catch (error) {
       console.log(error)
@@ -116,6 +148,8 @@ export default function PaymentDetails() {
       })
     }
   }
+
+  console.log(bill?.reading)
 
   return (
     <ProtectedRoute>
@@ -163,9 +197,9 @@ export default function PaymentDetails() {
                               className="uppercase font-semibold"
                               asChild
                             >
-                              <Link to={`/billings?id=${bill?.account}`}>
+                              <Link to={`/accounts?ref=${bill?.account}`}>
                                 <UserIcon />
-                                {bill?.account}
+                                {payor_account?.expand?.user?.name ?? bill?.account}
                               </Link>
                             </Button>
                           </TableCell>
@@ -179,7 +213,7 @@ export default function PaymentDetails() {
                               className="uppercase font-semibold"
                               asChild
                             >
-                              <Link to={`/billings?id=${bill?.id}`}>
+                              <Link to={`/billings?ref=${bill?.id}`}>
                                 <ReceiptIcon />
                                 {bill?.id}
                               </Link>
@@ -195,7 +229,7 @@ export default function PaymentDetails() {
                               className="uppercase font-semibold"
                               asChild
                             >
-                              <Link to={`/reading?id=${bill?.reading}`}>
+                              <Link to={`/readings?ref=${bill?.reading!}`}>
                                 <PieChartIcon />
                                 {bill?.reading}
                               </Link>

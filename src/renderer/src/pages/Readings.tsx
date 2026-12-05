@@ -11,8 +11,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import db from '@lib/db'
-import { ChevronLeft, ChevronRight, PlusIcon, RefreshCcw, SheetIcon } from 'lucide-react'
+import db, { fetchOnce } from '@lib/db'
+import { Logger } from '@lib/utils'
+import { ChevronLeft, ChevronRight, PlusIcon, RefreshCcw, SheetIcon, UndoIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
@@ -23,17 +24,19 @@ export async function loader({ request }) {
   const meter = url.searchParams.get('meter')
   const date_from = url.searchParams.get('from')
   const date_to = url.searchParams.get('to')
+  const ref = url.searchParams.get('ref')
   //pagination
   const page = parseInt(url.searchParams.get('page') || '1', 10)
   const perPage = parseInt(url.searchParams.get('perPage') || '10', 10) // 10 rows by default
 
   const filter: string[] = []
+  
   if (query && query.length > 2) {
     filter.push(`meter ~ '%${query}%'`)
   }
 
-  if (id) {
-    filter.push(`id = '${id}'`)
+  if (id || ref) {
+    filter.push(`id = '${id || ref}'`)
   }
 
   if (meter) {
@@ -45,15 +48,19 @@ export async function loader({ request }) {
     filter.push(`to >= '${date_to}'`)
   }
 
-  try {
-    const result = await client.collection('readings').getList(page, perPage, {
-      filter: filter?.length > 1 ? filter?.join(' && ') : filter[0],
-      expand: 'meter,bills_via_reading',
-      sort: '-date',
-      requestKey: null
-    })
 
-    // return result.items
+  try {
+    const result = await fetchOnce(`readings?expand=meter,bills_via_reading`, () =>
+      client.collection('readings').getList(page, perPage, {
+        filter: filter?.length > 1 ? filter?.join(' && ') : filter[0],
+        expand: 'meter,bills_via_reading',
+        sort: '-date',
+        requestKey: `readings?expand=meter,bills_via_reading`,
+        signal: request.signal
+      })
+    )
+
+    console.log('Results', result)
     return {
       items: result.items,
       page: result.page,
@@ -62,6 +69,7 @@ export async function loader({ request }) {
       totalPages: result.totalPages
     }
   } catch (error) {
+    Logger.Error('Failed to fetch readings', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { items: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)
@@ -72,7 +80,11 @@ export async function loader({ request }) {
 export default function ReadingsPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
   const navigate = useNavigate()
-  const [_, setSearchParams] = useSearchParams()
+  const [search, setSearchParams] = useSearchParams()
+  // const [date, setDate] = useState<{from?: Date, to?: Date}>({
+  //   from: undefined,
+  //   to: undefined
+  // })
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -80,6 +92,13 @@ export default function ReadingsPage() {
       return prev
     })
   }
+
+  // const handleDateChange = (date: Date) => {
+  //   setSearchParams((prev) => {
+  //     return prev;
+  //   })
+  // }
+  const isRef = !search.get('ref') && search.get('meter') ? true : false
 
   return (
     <>
@@ -89,6 +108,16 @@ export default function ReadingsPage() {
             Sidebar={<AppSidebar />}
             Header={
               <>
+                {isRef && (
+                  <Button
+                    size="xs"
+                    className="mx-2"
+                    variant={'default'}
+                    onClick={() => navigate(-1)}
+                  >
+                    <UndoIcon /> Return
+                  </Button>
+                )}
                 <PageBreadcrumb
                   breadcrumb={[
                     { title: 'Dashboard', url: '/' },
@@ -121,6 +150,16 @@ export default function ReadingsPage() {
             }
           >
             <div className="px-6 py-4 space-y-2">
+              {/* <div className="flex flex-col md:flex-row items-start md:items-center gap-2 justify-end">
+                <Field orientation={'horizontal'} className="w-fit">
+                  <FieldLabel className="whitespace-nowrap">Start of Billing Date</FieldLabel>
+                  <DatePicker onSelectedDate={(val) => {}} selectedDate={undefined} />
+                </Field>
+                <Field orientation={'horizontal'} className="w-fit">
+                  <FieldLabel className="whitespace-nowrap">End of Billing Date</FieldLabel>
+                  <DatePicker onSelectedDate={(val) => {}} selectedDate={undefined} />
+                </Field>
+              </div> */}
               <DataTable columns={ReadingColumns} data={items as any} />
               <div className="flex items-center justify-end space-x-2 py-2">
                 <Button

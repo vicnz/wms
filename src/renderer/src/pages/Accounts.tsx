@@ -2,38 +2,47 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { AccountColumns } from '@/components/columns/accounts'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, RefreshCcw, UserPenIcon } from 'lucide-react'
 import { PageBreadcrumb } from '@/components/breadcrumb'
 import { LocalSearch } from '@/components/search'
+import { Logger } from '@lib/utils'
 
 export const loader = async ({ request }) => {
   const db = pb.getInstance()
   const url = new URL(request.url)
   const query = url.searchParams.get('q')
   const id = url.searchParams.get('id')
+  const ref = url.searchParams.get('ref')
   //pagination
   const page = parseInt(url.searchParams.get('page') || '1', 10)
   const perPage = parseInt(url.searchParams.get('perPage') || '10', 10) // 10 rows by default
 
   const filter: string[] = []
   if (query && query.length > 2) {
-    filter.push(`user.name ~ '%${query}%'`)
+    filter.push(`user.name ~ '%${query}%' || id ~ '%${query}%'`)
   }
 
   if (id) {
-    filter.push(`id = ${id}`)
+    filter.push(`id = '${id}'`)
+  }
+  if (ref) {
+    filter.push(`id = '${ref}'`)
   }
 
   try {
-    const result = await db.collection('accounts').getList(page, perPage, {
-      filter: filter?.join(' && '),
-      expand: 'user,meter',
-      requestKey: null
-    })
+    const result = await fetchOnce(`accounts?expand=user,meter`, () =>
+      db.collection('accounts').getList(page, perPage, {
+        filter: filter.length === 1 ? filter[0] : filter?.join(' && '),
+        expand: 'user,meter',
+        requestKey: `accounts?expand=user,meter`,
+        signal: request.signal
+      })
+    )
+
     return {
       items: result.items,
       page: result.page,
@@ -42,6 +51,7 @@ export const loader = async ({ request }) => {
       totalPages: result.totalPages
     }
   } catch (error) {
+    Logger.Error('Failed to fetch accounts', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { items: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)

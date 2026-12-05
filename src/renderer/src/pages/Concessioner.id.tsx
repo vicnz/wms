@@ -2,7 +2,7 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { useLoaderData, useNavigate, Link } from 'react-router-dom'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, SaveIcon } from 'lucide-react'
 import { PageBreadcrumb } from '@/components/breadcrumb'
@@ -25,8 +25,9 @@ import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import db from '@lib/db'
 import { nanoid } from 'nanoid'
 import { toast } from 'react-toastify'
+import { Logger } from '@lib/utils'
 
-export const loader = async ({ params }) => {
+export const loader = async ({ params, request }) => {
   const db = pb.getInstance()
   const id = params.id
 
@@ -38,16 +39,19 @@ export const loader = async ({ params }) => {
   }
 
   try {
-    const result = await db.collection('consessioners').getOne(id, {
-      expand: 'accounts_via_user'
-    })
-    // return result.items
+    const result = await fetchOnce(`concessioners:${id || 'new'}?expand=accounts_via_user`, () =>
+      db.collection('consessioners').getOne(id, {
+        expand: 'accounts_via_user',
+        requestKey: `concessioners:${id || 'new'}`,
+        signal: request.signal
+      })
+    )
+
     return {
       data: result
     }
   } catch (error) {
-    console.log(error)
-    //@ts-ignore
+    Logger.Error('Failed to Fetch Data', error instanceof Error ? error.message : error)
     return { data: undefined, registration: false }
   }
 }
@@ -98,7 +102,7 @@ export default function ConcessionerItem() {
             title: 'Registered Successfully',
             description: `New concessioner was created, this generated password will be used by the concessioner when he/she login to the bill viewer\n[${random_password}]`
           })
-          navigate(-1) //go back to screen
+          navigate('/concessioners') //go back to screen
         } else {
           await client.collection('consessioners').update(data?.id!, {
             email: values.email?.trim(),
@@ -110,11 +114,9 @@ export default function ConcessionerItem() {
           })
         }
       } catch (error) {
-        console.log(error)
-
+        Logger.Error('Failed to save client', error instanceof Error ? error.message : error)
         toast('Server Error', {
-          type: 'error',
-          position: 'top-center'
+          type: 'error'
         })
         return
       }
@@ -132,17 +134,15 @@ export default function ConcessionerItem() {
       if (confirmed !== true) {
         return
       }
-
       try {
         const client = db.getInstance()
         await client.collection('consessioners').delete(data?.id)
-        navigate(-1)
+        navigate('/concessioners')
       } catch (error) {
-        console.log(error)
+        Logger.Error('Failed to delete client', error instanceof Error ? error.message : error)
 
         toast('Server Error', {
-          type: 'error',
-          position: 'top-center'
+          type: 'error'
         })
         return
       }
@@ -244,7 +244,7 @@ export default function ConcessionerItem() {
                               </ItemContent>
                               <ItemActions>
                                 <Button asChild variant={'link'} size="xs">
-                                  <Link to={`/account/${item?.id}`}>
+                                  <Link to={`/accounts?ref=${item?.id}`}>
                                     View
                                     <ArrowUpRight />
                                   </Link>

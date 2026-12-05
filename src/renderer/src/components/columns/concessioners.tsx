@@ -4,6 +4,7 @@ import { CollectionRecords } from '@lib/db.types'
 import { Button } from '../ui/button'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { format } from 'date-fns'
 
 type ConcessionerCols = CollectionRecords['consessioners'] & {
   expand: {
@@ -27,11 +28,9 @@ export const ConcessionColumns = columnHelper.columns([
       return <>{row.original.expand.accounts_via_user?.length}</>
     }
   }),
-  columnHelper.accessor('verified', {
-    header: 'Verified'
-  }),
   columnHelper.accessor('created', {
-    header: 'Created'
+    header: 'Created',
+    cell: ({row}) => format(new Date(row.original.created), 'MMM dd, yyyy')
   }),
   columnHelper.display({
     id: 'action',

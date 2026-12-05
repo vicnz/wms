@@ -3,7 +3,7 @@ import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import address from '@/assets/addressess.json'
-import pb from '@lib/db'
+import pb, { fetchOnce } from '@lib/db'
 import { PageBreadcrumb } from '@/components/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { ArrowUpRight, SaveIcon, SearchIcon } from 'lucide-react'
@@ -42,10 +42,11 @@ import { customAlphabet } from 'nanoid'
 import { format } from 'date-fns'
 import { toast } from 'react-toastify'
 import logger from 'electron-log/renderer'
+import { Logger } from '@lib/utils'
 
 const generate_account_id = customAlphabet(`0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`, 20)
 
-export const loader = async ({ params }) => {
+export const loader = async ({ params, request }) => {
   const db = pb.getInstance()
   const id = params.id
 
@@ -57,10 +58,13 @@ export const loader = async ({ params }) => {
   }
 
   try {
-    const result = await db.collection('accounts').getOne(id, {
-      expand: 'user,meter'
-    })
-    // return result.items
+    const result = await fetchOnce(`accounts/${id || 'new'}?expand=user,meter`, () =>
+      db.collection('accounts').getOne(id, {
+        expand: 'user,meter',
+        requestKey: `accounts?expand=user,meter`,
+        signal: request.signal
+      })
+    )
     return {
       data: result
     }
@@ -205,7 +209,6 @@ export default function AccountsItem() {
   const district = form.watch('service_address.district')
   const bill_district = form.watch('billing_address.district')
 
-
   return (
     <>
       <ProtectedRoute>
@@ -229,7 +232,11 @@ export default function AccountsItem() {
                   <SaveIcon />
                   <span>Save</span>
                 </Button>
-                <Button variant={'outline'} onClick={() => navigate(-1)} disabled={pending}>
+                <Button
+                  variant={'outline'}
+                  onClick={() => navigate('/accounts')}
+                  disabled={pending}
+                >
                   <span>Cancel</span>
                 </Button>
               </>
@@ -576,16 +583,21 @@ function SelectConcessioner(props: { form: UseFormReturn<IFormSchema> }) {
     startTransition(async () => {
       const client = db.getInstance()
       try {
-        const result = await client.collection('consessioners').getList(1, 10, {
-          filter: `name ~ '%${find}%'`,
-          expand: 'accounts_via_user',
-          requestKey: null
-        })
+        const result = await fetchOnce(`concessioners?expand=accounts_via_user`, () =>
+          client.collection('consessioners').getList(1, 10, {
+            filter: `name ~ '%${find}%'`,
+            expand: 'accounts_via_user',
+            requestKey: `concessioners?expand=accounts_via_user`
+          })
+        )
+
         setList(result.items as any)
       } catch (error) {
         setList([])
-        console.log('error')
-        console.error(error)
+        Logger.Warn(
+          'Failed to fetch concessioner list',
+          error instanceof Error ? error.message : error
+        )
       }
     })
   }
@@ -644,21 +656,25 @@ function RenderBalanceForAccount(props: { id: string }) {
     startTransition(async () => {
       const client = db.getInstance()
       try {
-        const result = await client.collection('account_balances').getOne(id, {
-          requestKey: null
-        })
+        const result = await fetchOnce(`accounts_balances`, () =>
+          client.collection('account_balances').getOne(id, {
+            requestKey: `accounts_balances`
+          })
+        )
         setData(result)
       } catch (error) {
         setData(null)
-        console.log('error')
-        console.error(error)
+        Logger.Warn(
+          'Failed to fetch accounts balances',
+          error instanceof Error ? error.message : error
+        )
       }
     })
   }
 
   useEffect(() => {
     preload()
-  }, [])
+  }, [props.id])
 
   if (pending) {
     return (
@@ -715,23 +731,25 @@ function RenderLatestBills(props: { id: string }) {
     startTransition(async () => {
       const client = db.getInstance()
       try {
-        const result = await client.collection('bills_balance').getList(1, 5, {
-          filter: `account_id = '${id}'`,
-          sort: '-billing_date',
-          requestKey: null
-        })
+        const result = await fetchOnce(`bills_balance/account_id`, () =>
+          client.collection('bills_balance').getList(1, 5, {
+            filter: `account_id = '${id}'`,
+            sort: '-billing_date',
+            requestKey: `bills_balance/account_id`
+          })
+        )
+
         setData(result.items as any)
       } catch (error) {
         setData(null)
-        console.log('error')
-        console.error(error)
+        Logger.Warn('Failed to fetch bills balance', error instanceof Error ? error.message : error)
       }
     })
   }
 
   useEffect(() => {
     preload()
-  }, [])
+  }, [id])
 
   if (pending) {
     return (

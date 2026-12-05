@@ -94,7 +94,6 @@ export const BillsColumns = columnHelper.columns([
     cell: ({ row }) => {
       const payments = row.original.expand?.payments_via_bill
       const isSettled = payments && payments.length > 0 ? true : false
-      console.log(isSettled)
       if (isSettled === true) {
         return <CheckCheckIcon className="text-green-600" />
       }
