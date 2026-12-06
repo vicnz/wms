@@ -3,7 +3,7 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
-import { RefreshCcw } from 'lucide-react'
+import { RefreshCcw, SheetIcon } from 'lucide-react'
 import { useLoaderData, useNavigate } from 'react-router-dom'
 import pb, { fetchOnce } from '@lib/db'
 import { CollectionRecords } from '@lib/db.types'
@@ -12,6 +12,9 @@ import { Empty, EmptyContent, EmptyTitle } from '@/components/ui/empty'
 import { buildYearMonthsFilter, computeFilteredKpi, numberOrZero } from '@/components/reports/utils'
 import { FilterComponent } from '@/components/reports/filter'
 import { RenderReportViewer } from '@/components/reports/pdf-wrapper'
+import { useAlertDialog } from '@/hooks/use-alert-dialog'
+import { downloadJsonAsCsv } from '@lib/papaparse'
+import { format } from 'date-fns'
 
 type mode = 'quarterly' | 'monthly' | 'year'
 
@@ -79,7 +82,7 @@ export async function loader({ request }) {
     const monthly_kpis = values[2] as any as unknown as Array<
       CollectionRecords['billing_kpi_monthly']
     >
-    const receipts = values[3]
+    const receipts = values[3] as unknown as Array<CollectionRecords['receipts']>
 
     const total_accounts = accounts.reduce((sum, account) => sum + numberOrZero(account.total), 0)
     const total_current_year = monthly?.reduce(
@@ -131,9 +134,38 @@ export type loaderData = Awaited<ReturnType<typeof loader>>
 export default function Reports() {
   const navigate = useNavigate()
   const data = useLoaderData<typeof loader>()
+  const { AlertDialogComponent, confirm } = useAlertDialog()
+
+  async function exportRecords() {
+    if (data?.receipts && data?.receipts.length > 0) {
+      const confirmed = await confirm({
+        title: 'Export',
+        description: 'Export Payment records as CSV file?'
+      })
+
+      if (confirmed !== true) {
+        return
+      }
+
+      const filtered = data.receipts?.map((item) => {
+        return {
+          id: item.id,
+          period: format(new Date(item.created), 'yyyy-MM'),
+          payor: item.payor ?? item.account,
+          amount: item.subtotal ?? 0,
+          method: item.method ?? 'N/A',
+          bills: item.bills?.join(','),
+          reference: item.transaction_ref ?? 'N/A',
+          remarks: item.remarks ?? 'N/A'
+        }
+      })
+      downloadJsonAsCsv(filtered, 'collection-records.csv')
+    }
+  }
 
   return (
     <>
+      {AlertDialogComponent}
       <ProtectedRoute>
         <div className="h-screen w-screen grid place-items-center">
           <Layout
@@ -150,6 +182,10 @@ export default function Reports() {
                 <Button variant="outline" onClick={() => navigate(0)}>
                   <RefreshCcw />
                   <span>Reload</span>
+                </Button>
+                <Button variant="outline" onClick={() => exportRecords()} disabled={!(data?.receipts && data?.receipts?.length > 0)}>
+                  <SheetIcon />
+                  <span>Export</span>
                 </Button>
               </>
             }

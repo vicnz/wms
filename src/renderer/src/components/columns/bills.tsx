@@ -19,11 +19,8 @@ type BillsCols = CollectionRecords['bills'] & {
 const columnHelper = createColumnHelper<DataTableFeatures, BillsCols>()
 
 export const BillsColumns = columnHelper.columns([
-  columnHelper.accessor('expand.account.account_no', {
-    header: 'Account No.'
-  }),
-  columnHelper.accessor('expand.reading.id', {
-    header: 'Reading'
+  columnHelper.accessor('id', {
+    header: 'ID'
   }),
   columnHelper.accessor('date', {
     header: 'Date',

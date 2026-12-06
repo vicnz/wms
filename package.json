@@ -41,6 +41,7 @@
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.52.0",
     "nanoid": "^6.0.2",
+    "papaparse": "^5.7.1",
     "pocketbase": "^0.28.1",
     "radix-ui": "^1.7.0",
     "react": "^19.3.1",

@@ -5,9 +5,10 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import db, { fetchOnce } from '@lib/db'
 import { Logger } from '@lib/utils'
-import { ChevronLeft, ChevronRight, RefreshCcw, SheetIcon, UndoIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImportIcon, RefreshCcw, UndoIcon } from 'lucide-react'
 import { useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
@@ -107,10 +108,15 @@ export default function BillingPage() {
                   <RefreshCcw />
                   <span>Reload</span>
                 </Button>
-                <Button variant="outline" disabled>
-                  <SheetIcon />
-                  <span>Import</span>
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline">
+                      <ImportIcon />
+                      <span>Import</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>In Development</TooltipContent>
+                </Tooltip>
               </>
             }
           >

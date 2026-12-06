@@ -208,6 +208,7 @@ export default function AccountsItem() {
   const w_same_address = form.watch('billing_address.same_as_service')
   const district = form.watch('service_address.district')
   const bill_district = form.watch('billing_address.district')
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   return (
     <>
@@ -305,7 +306,7 @@ export default function AccountsItem() {
                       <div className="space-y-2">
                         <Field>
                           <FieldLabel>Account Owner</FieldLabel>
-                          <Sheet>
+                          <Sheet open={pickerOpen} onOpenChange={(e) => setPickerOpen(e)}>
                             <SheetTrigger>
                               <Item className="border border-muted-foreground border-dashed">
                                 <ItemContent className="text-left">
@@ -323,7 +324,10 @@ export default function AccountsItem() {
                               <SheetHeader>
                                 <SheetTitle>Select Customer</SheetTitle>
                               </SheetHeader>
-                              <SelectConcessioner form={form as any} />
+                              <SelectConcessioner
+                                form={form as any}
+                                onSelect={(_) => setPickerOpen(false)}
+                              />
                             </SheetContent>
                           </Sheet>
                         </Field>
@@ -572,7 +576,10 @@ export default function AccountsItem() {
   )
 }
 
-function SelectConcessioner(props: { form: UseFormReturn<IFormSchema> }) {
+function SelectConcessioner(props: {
+  form: UseFormReturn<IFormSchema>
+  onSelect?: (val: string) => void
+}) {
   const { form } = props
   const [query, setQuery] = useState<string>('')
   const find = useDeferredValue(query)
@@ -633,6 +640,7 @@ function SelectConcessioner(props: { form: UseFormReturn<IFormSchema> }) {
               onClick={() => {
                 form.setValue('user', item.id)
                 form.setValue('owner', item.name)
+                if (props.onSelect) props.onSelect(item.id)
               }}
             >
               <ItemContent>
