@@ -13,7 +13,7 @@
         font-src 'self' data:;
         frame-src 'self' blob: data:;
         script-src-elem 'self' https://bugdrop.neonwatty.workers.dev 'self' https://fonts.googleapis.com;
-        connect-src 'self' data: blob: http://127.0.0.1:8090 http://localhost:8090 ws://127.0.0.1:8090 https://bugdrop.neonwatty.workers.dev https://fonts.googleapis.com; 
+        connect-src 'self' data: blob: http://%VITE_POCKETBASE_URL% http://localhost:8090 ws://%VITE_POCKETBASE_URL% https://bugdrop.neonwatty.workers.dev https://fonts.googleapis.com; 
       "
     />
   </head>

@@ -15,6 +15,7 @@ import { cn } from 'cn'
 import {
   ChartPieIcon,
   CoinsIcon,
+  DatabaseBackup,
   GaugeIcon,
   InfoIcon,
   LineChartIcon,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { AboutDialog } from '../about'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 const navigation = [
   {
@@ -150,6 +152,17 @@ export function AppSidebar() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <SidebarMenuButton>
+                    <DatabaseBackup />
+                    Backup
+                  </SidebarMenuButton>
+                </TooltipTrigger>
+                <TooltipContent>In Development</TooltipContent>
+              </Tooltip>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
               <AboutDialog>
                 <SidebarMenuButton>
                   <InfoIcon />
@@ -157,6 +170,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </AboutDialog>
             </SidebarMenuItem>
+            <SidebarSeparator className="bg-primary" />
             <SidebarMenuItem>
               <SidebarMenuButton onClick={() => onSignOut()}>
                 <LogOutIcon /> Sign Out

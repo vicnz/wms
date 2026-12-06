@@ -202,7 +202,7 @@ export default function GenerateInvoice() {
                 ]}
               />
               <div className="flex-1"></div>
-              <Button variant="outline" onClick={() => form.handleSubmit(onSave as any)()}>
+              <Button onClick={() => form.handleSubmit(onSave as any)()}>
                 <SaveIcon />
                 <span>Save</span>
               </Button>
@@ -234,7 +234,7 @@ export default function GenerateInvoice() {
                       </ItemContent>
                       <ItemActions>
                         <Button asChild variant={'link'} size="xs">
-                          <Link to={`/account/${data.account}`}>
+                          <Link to={`/accounts?ref=${data.account}`}>
                             <span>Account</span>
                             <ArrowUpRight />
                           </Link>

@@ -5,15 +5,10 @@ import Layout from '@/components/layouts/default'
 import ProtectedRoute from '@/components/protected-route'
 import { AppSidebar } from '@/components/sidebars/default'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import db, { fetchOnce } from '@lib/db'
 import { Logger } from '@lib/utils'
-import { ChevronLeft, ChevronRight, PlusIcon, RefreshCcw, SheetIcon, UndoIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImportIcon, PlusIcon, RefreshCcw, UndoIcon } from 'lucide-react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router-dom'
 
 export async function loader({ request }) {
@@ -80,10 +75,6 @@ export default function ReadingsPage() {
   const { items, page, totalPages } = useLoaderData<typeof loader>()
   const navigate = useNavigate()
   const [search, setSearchParams] = useSearchParams()
-  // const [date, setDate] = useState<{from?: Date, to?: Date}>({
-  //   from: undefined,
-  //   to: undefined
-  // })
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -92,11 +83,6 @@ export default function ReadingsPage() {
     })
   }
 
-  // const handleDateChange = (date: Date) => {
-  //   setSearchParams((prev) => {
-  //     return prev;
-  //   })
-  // }
   const isRef = !search.get('ref') && search.get('meter') ? true : false
 
   return (
@@ -124,41 +110,28 @@ export default function ReadingsPage() {
                   ]}
                 />
                 <div className="flex-1"></div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild disabled>
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <Button variant={'outline'}>
-                      <SheetIcon />
-                      <span>File</span>
+                      <ImportIcon />
+                      <span>Import</span>
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuItem>Import</DropdownMenuItem>
-                    <DropdownMenuItem>Export</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  </TooltipTrigger>
+                  <TooltipContent>In Development</TooltipContent>
+                </Tooltip>
                 <Button variant="outline" onClick={() => navigate(0)}>
                   <RefreshCcw />
                   <span>Reload</span>
                 </Button>
                 <Button asChild>
                   <Link to="/reading/new">
-                    <PlusIcon /> New Reading
+                    <PlusIcon /> Add New
                   </Link>
                 </Button>
               </>
             }
           >
             <div className="px-6 py-4 space-y-2">
-              {/* <div className="flex flex-col md:flex-row items-start md:items-center gap-2 justify-end">
-                <Field orientation={'horizontal'} className="w-fit">
-                  <FieldLabel className="whitespace-nowrap">Start of Billing Date</FieldLabel>
-                  <DatePicker onSelectedDate={(val) => {}} selectedDate={undefined} />
-                </Field>
-                <Field orientation={'horizontal'} className="w-fit">
-                  <FieldLabel className="whitespace-nowrap">End of Billing Date</FieldLabel>
-                  <DatePicker onSelectedDate={(val) => {}} selectedDate={undefined} />
-                </Field>
-              </div> */}
               <DataTable columns={ReadingColumns} data={items as any} />
               <div className="flex items-center justify-end space-x-2 py-2">
                 <Button

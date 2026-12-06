@@ -194,6 +194,7 @@ export default function ReadingsData() {
   }
 
   const bills: CollectionRecords['bills'][] = (data?.expand as any)?.bills_via_reading || null
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   return (
     <ProtectedRoute>
@@ -237,7 +238,7 @@ export default function ReadingsData() {
                       control={form.control}
                       name="meter"
                       render={({ fieldState }) => (
-                        <Sheet>
+                        <Sheet open={pickerOpen} onOpenChange={(e) => setPickerOpen(e)}>
                           <SheetTrigger
                             className="w-full"
                             disabled={data && data.id ? true : false}
@@ -266,7 +267,7 @@ export default function ReadingsData() {
                             <SheetHeader>
                               <SheetTitle>Select Customer</SheetTitle>
                             </SheetHeader>
-                            <SelectMeter form={form as any} />
+                            <SelectMeter form={form as any} onSelect={() => setPickerOpen(false)} />
                           </SheetContent>
                         </Sheet>
                       )}
@@ -465,7 +466,7 @@ export default function ReadingsData() {
   )
 }
 
-function SelectMeter(props: { form: UseFormReturn<IFormSchema> }) {
+function SelectMeter(props: { form: UseFormReturn<IFormSchema>; onSelect?: (e: string) => void }) {
   const { form } = props
   const [query, setQuery] = useState<string>('')
   const find = useDeferredValue(query)
@@ -528,6 +529,7 @@ function SelectMeter(props: { form: UseFormReturn<IFormSchema> }) {
                 form.setValue('meter', item.expand?.meter.id)
                 form.setValue('owner', item.expand?.user?.name)
                 form.setValue('account', item.expand?.user?.id)
+                if (props.onSelect) props.onSelect(item.expand?.meter.id)
               }}
             >
               <ItemContent>

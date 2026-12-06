@@ -1,6 +1,6 @@
 {
   "name": "WMS",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "displayName": "WMS",
   "description": "WMS or the Water Management Tools is basic water bill and payment management tools to manage and track balances of water wages. Highly useful for district level management such as local water works management etc.",
   "main": "./out/main/index.js",
@@ -41,6 +41,7 @@
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.52.0",
     "nanoid": "^6.0.2",
+    "papaparse": "^5.7.1",
     "pocketbase": "^0.28.1",
     "radix-ui": "^1.7.0",
     "react": "^19.3.1",
