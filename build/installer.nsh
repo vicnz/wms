@@ -12,5 +12,4 @@
     DetailPrint "Installing for current user only..."
   ${EndIf}
   
-  MessageBox MB_OK "Custom step completed!"
 !macroend
