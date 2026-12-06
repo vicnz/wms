@@ -15,7 +15,7 @@ export async function loader({ request }) {
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   const account = url.searchParams.get('account')
-  const ref= url.searchParams.get('ref')
+  const ref = url.searchParams.get('ref')
   const readingRef = url.searchParams.get('reading')
 
   //pagination
@@ -36,7 +36,7 @@ export async function loader({ request }) {
     filter.push(`reading = '${readingRef}'`)
   }
 
-  if(ref){
+  if (ref) {
     filter.push(`id = '${ref}'`)
   }
 
@@ -57,7 +57,7 @@ export async function loader({ request }) {
       totalPages: result.totalPages
     }
   } catch (error) {
-    Logger.Error("Failed to fetch bills", error instanceof Error ? error.message : error)
+    Logger.Error('Failed to fetch bills', error instanceof Error ? error.message : error)
     //@ts-ignore
     if (error?.isAbort) return { items: [], page: 1, perPage: 10, totalItems: 0, totalPages: 0 }
     console.error('Database Connectivity Error:', error)

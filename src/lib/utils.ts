@@ -181,24 +181,76 @@ export function getMonthsInQuarter(quarter) {
   return [startMonth, startMonth + 1, startMonth + 2]
 }
 
-
 const styles = {
   info: 'background: #1e3a8a; color: #eff6ff; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
   warn: 'background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
-  error: 'background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
-  success: 'background: #dcfce7; color: #166534; border: 1px solid #22c55e; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
-  reset: 'background: transparent; color: inherit; font-weight: normal; padding: 0;',
-};
+  error:
+    'background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
+  success:
+    'background: #dcfce7; color: #166534; border: 1px solid #22c55e; font-weight: bold; padding: 2px 6px; border-radius: 3px;',
+  reset: 'background: transparent; color: inherit; font-weight: normal; padding: 0;'
+}
 
 function createLogMethod(label, badgeStyle, nativeFn = console.log) {
   return (message, ...rest) => {
-    nativeFn(`%c[${label}]:%c ${message}`, badgeStyle, styles.reset, ...rest);
-  };
+    nativeFn(`%c[${label}]:%c ${message}`, badgeStyle, styles.reset, ...rest)
+  }
 }
 
 export const Logger = {
   Info: createLogMethod('INFO', styles.info),
   Warn: createLogMethod('WARN', styles.warn, console.warn),
   Error: createLogMethod('ERROR', styles.error, console.error),
-  Success: createLogMethod('OK', styles.success),
-};
+  Success: createLogMethod('OK', styles.success)
+}
+
+export interface CompactNumberOptions {
+  /** Maximum decimal places when abbreviated (default: 1, e.g. 1500 -> "1.5K") */
+  decimals?: number
+  /** Strip trailing ".0" so 1000 -> "1K" instead of "1.0K" (default: true) */
+  trimTrailingZero?: boolean
+  /** Threshold below which numbers stay unshortened (default: 1000) */
+  threshold?: number
+}
+
+export function formatCompactNumber(value: number, options: CompactNumberOptions = {}): string {
+  const { decimals = 1, trimTrailingZero = true, threshold = 1000 } = options
+
+  if (!Number.isFinite(value)) return '0'
+
+  const sign = value < 0 ? '-' : ''
+  const abs = Math.abs(value)
+
+  if (abs < threshold) {
+    return `${sign}${abs.toLocaleString('en-US', { maximumFractionDigits: decimals })}`
+  }
+
+  const tiers = [
+    { unit: 'T', size: 1e12 },
+    { unit: 'B', size: 1e9 },
+    { unit: 'M', size: 1e6 },
+    { unit: 'K', size: 1e3 }
+  ]
+
+  const tier = tiers.find((t) => abs >= t.size) ?? tiers[tiers.length - 1]
+  const scaled = abs / tier.size
+
+  // Handle boundary rollover like 999.96 -> 1000.0 -> "1K" at next tier
+  const factor = 10 ** decimals
+  let rounded = Math.round(scaled * factor) / factor
+
+  if (rounded >= 1000 && tier.unit !== 'T') {
+    const nextIdx = tiers.indexOf(tier) - 1
+    if (nextIdx >= 0) {
+      const nextTier = tiers[nextIdx]
+      return `${sign}1${nextTier.unit}`
+    }
+  }
+
+  let formatted = rounded.toFixed(decimals)
+  if (trimTrailingZero && decimals > 0) {
+    formatted = formatted.replace(/\.?0+$/, '')
+  }
+
+  return `${sign}${formatted}${tier.unit}`
+}

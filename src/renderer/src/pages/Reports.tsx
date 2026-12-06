@@ -9,7 +9,7 @@ import pb, { fetchOnce } from '@lib/db'
 import { CollectionRecords } from '@lib/db.types'
 import { getMonthsInQuarter } from '@lib/utils'
 import { Empty, EmptyContent, EmptyTitle } from '@/components/ui/empty'
-import { computeKpis, numberOrZero } from '@/components/reports/utils'
+import { buildYearMonthsFilter, computeFilteredKpi, numberOrZero } from '@/components/reports/utils'
 import { FilterComponent } from '@/components/reports/filter'
 import { RenderReportViewer } from '@/components/reports/pdf-wrapper'
 
@@ -33,7 +33,7 @@ export async function loader({ request }) {
     }
     if (mode === 'quarterly' && quarter !== null) {
       const quarterVal = getMonthsInQuarter(quarter || 1)
-      const result = quarterVal.map((item) => `month = ${item}`)
+      const result = quarterVal.map((item) => `month = '${item}'`)
       filter.push(`(${result.join(' || ')})`)
     }
 
@@ -45,16 +45,28 @@ export async function loader({ request }) {
           signal: request.signal
         })
       ),
-      await fetchOnce(`bills_per_year:report`, () =>
-        client.collection('bills_per_year').getList(1, 5, {
-          filter: `year = ${year}`,
-          requestKey: `bills_per_year:report`,
-          signal: request.signal
-        })
-      ),
       await fetchOnce(`concessioner_per_brgy:report`, () =>
         client.collection('concessioners_per_brgy').getFullList({
           requestKey: `concessioner_per_brgy:report`,
+          signal: request.signal
+        })
+      ),
+      await fetchOnce(`bills_monthly_range`, () =>
+        client.collection('billing_kpi_monthly').getFullList({
+          filter: `year = '${year}' ${filter.length > 0 ? '&& ' + filter.join('&&') : ''}`,
+          requestKey: `bills_monthly_range`,
+          signal: request.signal
+        })
+      ),
+      await fetchOnce(`collected_receipts`, () =>
+        client.collection('receipts').getFullList({
+          filter: buildYearMonthsFilter(
+            client,
+            'created',
+            year,
+            (quarter ? getMonthsInQuarter(quarter) : [month]) ?? undefined
+          ),
+          requestKey: 'collected_receipts',
           signal: request.signal
         })
       )
@@ -63,11 +75,13 @@ export async function loader({ request }) {
     const values = await Promise.all(requests)
 
     const monthly = values[0] as unknown as Array<CollectionRecords['bills_per_month']>
-    const annually = (values[1] as any).items
-    const accounts = values[2] as unknown as Array<CollectionRecords['concessioners_per_brgy']>
+    const accounts = values[1] as unknown as Array<CollectionRecords['concessioners_per_brgy']>
+    const monthly_kpis = values[2] as any as unknown as Array<
+      CollectionRecords['billing_kpi_monthly']
+    >
+    const receipts = values[3]
 
     const total_accounts = accounts.reduce((sum, account) => sum + numberOrZero(account.total), 0)
-
     const total_current_year = monthly?.reduce(
       (data, item) => {
         data.balance += numberOrZero(item.remaining)
@@ -79,19 +93,17 @@ export async function loader({ request }) {
         accounted: 0
       }
     )
-    const total_all_years = annually?.reduce(
-      (data, item) => {
-        data.balance += numberOrZero(item.remaining)
-        data.accounted += numberOrZero(item.total_paid)
-        return data
-      },
-      {
-        balance: 0,
-        accounted: 0
-      }
-    )
 
-    const kpis = computeKpis(monthly, total_accounts)
+    let overall_kpi: any
+    if (mode === 'monthly') {
+      overall_kpi = computeFilteredKpi(monthly_kpis as any, 'month', `${year}-${month ?? 1}`)
+    }
+    if (mode === 'quarterly') {
+      overall_kpi = computeFilteredKpi(monthly_kpis as any, 'quarter', `${year}-Q${quarter ?? 1}`)
+    }
+    if (mode === null) {
+      overall_kpi = computeFilteredKpi(monthly_kpis as any, 'all')
+    }
 
     return {
       meta: {
@@ -101,13 +113,12 @@ export async function loader({ request }) {
         quarter,
         date
       },
-      kpis,
+      kpis: overall_kpi,
       monthly_bill: monthly,
-      yearly_bill: annually,
       accounts: total_accounts,
       accounts_per: accounts,
       monthly_summary: total_current_year as { balance: number; accounted: number },
-      total_summary: total_all_years as { balance: number; accounted: number }
+      receipts
     }
   } catch (error) {
     console.log(error)
@@ -165,17 +176,10 @@ export default function Reports() {
                       }}
 
                       report={{
-                        kpis: {
-                          accounts: data.kpis?.accounts,
-                          averageCollectionPerAccount: data?.kpis?.averageCollectionPerAccount,
-                          billed: data?.kpis?.billed,
-                          collected: data?.kpis?.collected,
-                          collectionRate: data?.kpis?.collectionRate,
-                          outstanding: data?.kpis?.outstanding,
-                          outstandingRate: data?.kpis?.outstandingRate
-                        },
+                        kpis: data.kpis,
                         accounts: data.accounts_per,
-                        bills: data.monthly_bill
+                        bills: data.monthly_bill,
+                        receipts: data.receipts as any
                       }}
                     />
                   )}

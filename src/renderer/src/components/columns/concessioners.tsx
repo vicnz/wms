@@ -30,7 +30,7 @@ export const ConcessionColumns = columnHelper.columns([
   }),
   columnHelper.accessor('created', {
     header: 'Created',
-    cell: ({row}) => format(new Date(row.original.created), 'MMM dd, yyyy')
+    cell: ({ row }) => format(new Date(row.original.created), 'MMM dd, yyyy')
   }),
   columnHelper.display({
     id: 'action',

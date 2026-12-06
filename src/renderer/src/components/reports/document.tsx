@@ -3,6 +3,7 @@ import { tw } from './styles'
 import { GroupedBarChart, GroupedBarItem } from './bar-chart'
 import { DonutPieChart, PieSlice } from './pie-chart'
 import { PropsWithChildren } from 'react'
+import DataTable from './table'
 
 export interface ReportData {
   title: string
@@ -54,7 +55,7 @@ export function DocumentContent({ data }: DocumentContentProps) {
             </Text>
             <Text style={tw('text-[10pt]')}>{data.date}</Text>
           </View>
-          <Text style={tw('text-[5.5pt] tracking-[1.3pt] text-[#666666]')}>{data.subtitle}</Text>
+          <Text style={tw('text-[5.5pt] text-[#666666]')}>{data.subtitle}</Text>
         </View>
         <View style={{ height: 10 }}></View>
         <Text style={tw(`text-[10pt]`)}>{data.description}</Text>
@@ -89,7 +90,8 @@ export function DocumentContent({ data }: DocumentContentProps) {
               )}
               {item.table?.body && item.table?.head && (
                 <>
-                  <View>
+                  <DataTable body={item?.table.body} head={item?.table?.head as string[]} />
+                  {/* <View>
                     <View
                       style={tw(`border-b border-slate-200 flex-row items-center`)}
                       wrap={false}
@@ -123,7 +125,7 @@ export function DocumentContent({ data }: DocumentContentProps) {
                         )
                       })}
                     </View>
-                  </View>
+                  </View> */}
                 </>
               )}
               <Text style={tw('mt-[8pt] text-[10pt] text-[#666666]')}>{item.description}</Text>

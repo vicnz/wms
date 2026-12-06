@@ -9,8 +9,8 @@ import log from 'electron-log/main'
 import { startPocketBase, stopPocketBase } from './database-setup'
 
 const ENV_PATH = app.isPackaged
-    ? path.join(app.getPath('userData'), 'data', '.env')
-    : path.join(process.cwd(), '.env')
+  ? path.join(app.getPath('userData'), 'data', '.env')
+  : path.join(process.cwd(), '.env')
 
 export const DOTENV = dotenv.config({ path: ENV_PATH })
 
@@ -128,10 +128,10 @@ app.whenReady().then(async () => {
   if (DOTENV.error) {
     dialog.showErrorBox(
       'Configuration Error',
-      'Could not load the configuration file, please consult with the developer. It looks like you tried to install this without consulting first with the developer\n\r	ԅ(≖‿≖ԅ)',
+      'Could not load the configuration file, please consult with the developer. It looks like you tried to install this without consulting first with the developer\n\r	ԅ(≖‿≖ԅ)'
     )
     app.quit()
-    return;
+    return
   }
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.vicnz.wms')
@@ -140,15 +140,14 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
 
-
   try {
-    await startPocketBase();
+    await startPocketBase()
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    log.error('PocketBase startup failed', error);
-    dialog.showErrorBox("PocketBase Startup Error", message);
-    app.quit();
-    return;
+    log.error('PocketBase startup failed', error)
+    dialog.showErrorBox('PocketBase Startup Error', message)
+    app.quit()
+    return
   }
 
   createWindow()

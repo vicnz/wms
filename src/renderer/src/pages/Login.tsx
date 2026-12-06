@@ -31,8 +31,8 @@ export default function LoginPage() {
     try {
       await signIn(save.email, save.password)
       navigate('/')
-    } catch(error) {
-      logger.error("Login Error", error instanceof Error ? error.message : 'Error Occurred')
+    } catch (error) {
+      logger.error('Login Error', error instanceof Error ? error.message : 'Error Occurred')
       toast('Error Logging In, please try again', {
         position: 'top-center',
         type: 'error'

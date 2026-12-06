@@ -15,6 +15,7 @@ import RateSingle, { loader as getRate } from './pages/Rates.id'
 import Invoice, { loader as getInvoice } from './pages/Invoice'
 import Reports, { loader as getReport } from './pages/Reports'
 import PaymentSingle, { loader as getPayment } from './pages/Payment.id'
+import PaymentMultiple, { loader as getPaymentMultiple } from './pages/Payment.Multiple'
 import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
 import RootErrorBoundary from './components/error-boundary'
@@ -91,6 +92,12 @@ export default function AppRouterManager() {
               path="/payment/:id/:bill"
               element={<PaymentSingle />}
               loader={getPayment}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
+            />
+            <Route
+              path="/payment/multiple/:account"
+              element={<PaymentMultiple />}
+              loader={getPaymentMultiple}
               hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route

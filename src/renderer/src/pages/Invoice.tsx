@@ -34,7 +34,7 @@ import { Logger } from '@lib/utils'
 
 export const loader = async ({ params, request }) => {
   const { account, reading } = params
-  
+
   try {
     const db = pb.getInstance()
     const account_details = await fetchOnce(`accounts/${account}?expand=user`, () =>
@@ -73,7 +73,7 @@ export const loader = async ({ params, request }) => {
       }
     }
   } catch (error) {
-    Logger.Error("Failed To Prepare Invoice", error instanceof Error ? error.message : error)
+    Logger.Error('Failed To Prepare Invoice', error instanceof Error ? error.message : error)
     redirect('/page-not-found')
     return {
       data: {

@@ -30,7 +30,7 @@ export async function loader({ request }) {
   const perPage = parseInt(url.searchParams.get('perPage') || '10', 10) // 10 rows by default
 
   const filter: string[] = []
-  
+
   if (query && query.length > 2) {
     filter.push(`meter ~ '%${query}%'`)
   }
@@ -47,7 +47,6 @@ export async function loader({ request }) {
     filter.push(`from <= '${date_from}'`)
     filter.push(`to >= '${date_to}'`)
   }
-
 
   try {
     const result = await fetchOnce(`readings?expand=meter,bills_via_reading`, () =>

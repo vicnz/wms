@@ -52,7 +52,6 @@ export const loader = async ({ params, request }) => {
   }
 
   try {
-
     const result = await fetchOnce(`reading:${id || 'new'}:expand=bills_via_reading`, () =>
       db.collection('readings').getOne(id, {
         expand: 'bills_via_reading',
@@ -60,7 +59,7 @@ export const loader = async ({ params, request }) => {
         signal: request.signal
       })
     )
-    
+
     if (!result) throw 'Empty Result'
     const account = await fetchOnce(`account:${id}`, () =>
       db.collection('accounts').getList(1, 1, {
@@ -95,7 +94,6 @@ const formSchema = z.object({
 type IFormSchema = z.infer<typeof formSchema>
 
 export default function ReadingsData() {
-
   const { data, account } = useLoaderData<typeof loader>()
   const billIssued = useMemo(() => {
     const expandValues: CollectionRecords['bills'] | null | undefined =
@@ -150,7 +148,7 @@ export default function ReadingsData() {
         }
         navigate('/readings')
       } catch (error) {
-        Logger.Error("Failed to save reading")
+        Logger.Error('Failed to save reading')
         toast.error('An Error Occurred', {
           position: 'top-center'
         })
@@ -173,7 +171,7 @@ export default function ReadingsData() {
         await client.collection('readings').delete(id)
         navigate('/readings')
       } catch (error) {
-        Logger.Error("Failed to Delete Reading");
+        Logger.Error('Failed to Delete Reading')
         toast.error('Failed to Delete', {
           position: 'top-center'
         })
@@ -213,7 +211,10 @@ export default function ReadingsData() {
                 ]}
               />
               <div className="flex-1"></div>
-              <Button onClick={() => form.handleSubmit(onSave as any)()} disabled={billIssued ? true : false}>
+              <Button
+                onClick={() => form.handleSubmit(onSave as any)()}
+                disabled={billIssued ? true : false}
+              >
                 <SaveIcon />
                 <span>Save</span>
               </Button>

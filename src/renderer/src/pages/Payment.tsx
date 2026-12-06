@@ -9,6 +9,9 @@ import db, { fetchOnce } from '@lib/db'
 import { DataTable } from '@/components/datatable'
 import { PaymentColumns } from '@/components/columns/payments'
 import { Logger } from '@lib/utils'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { SelectAccount } from '@/components/select-account'
+import { useState } from 'react'
 
 export async function loader({ request }) {
   const client = db.getInstance()
@@ -53,6 +56,7 @@ export default function PaymentPage() {
       return prev
     })
   }
+  const [open, setOpen] = useState(false)
 
   return (
     <>
@@ -73,9 +77,24 @@ export default function PaymentPage() {
                   <RefreshCcw />
                   <span>Reload</span>
                 </Button>
-                <Button disabled title="TODO">
-                  <PhilippinePeso /> New Payment
-                </Button>
+                <Sheet open={open} onOpenChange={(e) => setOpen(e)}>
+                  <SheetTrigger asChild>
+                    <Button>
+                      <PhilippinePeso /> New Payment
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent>
+                    <SheetHeader>
+                      <SheetTitle>Select Account</SheetTitle>
+                    </SheetHeader>
+                    <SelectAccount
+                      onSelect={(e) => {
+                        setOpen(false)
+                        navigate(`/payment/multiple/${e.id}`)
+                      }}
+                    />
+                  </SheetContent>
+                </Sheet>
               </>
             }
           >

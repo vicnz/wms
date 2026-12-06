@@ -21,7 +21,7 @@ export function AboutDialog(props: PropsWithChildren<{ Element?: ReactNode }>) {
     }
   }
 
-  async function checkForUpdates() { 
+  async function checkForUpdates() {
     try {
       const result = await window.api.checkForUpdate()
       console.log('Update check result:', result)

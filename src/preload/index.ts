@@ -6,7 +6,7 @@ const api = {
   checkForUpdate: () => {
     return ipcRenderer.invoke('check-for-updates')
   },
-  externalLink: (url: string) => shell.openExternal(url),
+  externalLink: (url: string) => shell.openExternal(url)
 }
 
 export type ApiType = typeof api

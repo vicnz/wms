@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
-import { formatCompactPeso, getMonthName } from '@lib/utils'
+import { formatCompactNumber, formatCompactPeso, getMonthName } from '@lib/utils'
 import { CollectionRecords } from '@lib/db.types'
 import { PDFViewer } from '@react-pdf/renderer'
 import { DocumentContent, ReportData } from './document'
 import { GroupedBarItem } from './bar-chart'
-import { ReportType } from './utils'
+import { computeFilteredKpi, ReportType } from './utils'
 import { format } from 'date-fns'
 
 interface RenderReportViewerProps {
@@ -18,6 +18,7 @@ interface RenderReportViewerProps {
     kpis?: Record<string, any>
     bills?: Array<CollectionRecords['bills_per_month']>
     accounts?: Array<CollectionRecords['concessioners_per_brgy']>
+    receipts?: Array<CollectionRecords['receipts']>
   }
 }
 
@@ -38,6 +39,8 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
       title = `Y${meta.year} ${title}`
     }
 
+    const kpis = report.kpis as ReturnType<typeof computeFilteredKpi>
+
     const account_pie_chart_data = !report.accounts
       ? undefined
       : report.accounts.map((item, idx) => ({
@@ -50,24 +53,31 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
       { category: 'Balance', data: [] },
       { category: 'Collected', data: [] }
     ]
-    let billsTableStructure: {
-      head: Array<string>,
+    let collectedReceipts: {
+      head: Array<string>
       body: Array<Array<string>>
     } = {
       body: [],
       head: []
-    };
+    }
 
-    if (report.bills) {
-      billsTableStructure.head = ['year', 'month', 'balance', 'collected']
-      let _rows: string[] = [];
-      report.bills.forEach((item) => {
+    if (report.receipts) {
+      collectedReceipts.head = ['period', 'payor', 'amount', 'method', 'bills', 'reference']
+      let _rows: string[] = []
+      report.receipts.forEach((item) => {
         _rows = [
-          item?.year?.toString() as string,
-          getMonthName(item.month as number, {short: true}),
-          `PHP ${formatCompactPeso((item.remaining as unknown as number) ?? '0', { prefixPeso: false })}`,
-          `PHP ${formatCompactPeso((item.total_paid as unknown as number) ?? '0', { prefixPeso: false })}`
+          format(new Date(item.created), 'yyyy-MM'),
+          item?.payor ?? 'N/A',
+          `PHP ${formatCompactPeso((item?.subtotal as unknown as number) ?? '0', { prefixPeso: false })}`,
+          item?.method ?? 'N/A',
+          (item?.bills?.length ?? 0)?.toString(),
+          item?.transaction_ref ?? 'N/A'
         ]
+        collectedReceipts.body.push(_rows)
+      })
+    }
+    if (report.bills) {
+      report.bills.forEach((item) => {
         billsBarChartData[0].data.push({
           color: baseColors[2],
           label: getMonthName(item.month ?? 1),
@@ -78,7 +88,6 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
           label: getMonthName(item.month ?? 1),
           value: Number(item.total_paid ?? 0)
         })
-        billsTableStructure.body.push(_rows);
       })
     }
 
@@ -108,33 +117,39 @@ export function RenderReportViewer(props: RenderReportViewerProps) {
           }
         },
         {
-          title: 'Records',
+          title: 'Collected Records',
           description:
             'Displays the number and percentage share of registered water accounts across barangays, zones, or service areas to highlight coverage density and high-demand districts.',
-          table: billsTableStructure
+          table: collectedReceipts
         }
       ],
       kpis: [
         {
-          label: 'Collected',
-          value: `PHP ${report?.kpis?.collected}`,
-          delta: (report?.kpis?.collectionRate?.toFixed(2))! + '%',
-          isUp: true
+          label: 'Total Billed',
+          value: `${formatCompactNumber(kpis.totalBills ?? 0)}`,
+          delta: `${kpis.billedDelta ?? 0}`,
+          isUp: (kpis.billedDelta ?? 0) > -1 ? true : false
         },
         {
-          label: 'Outstanding',
-          value: `PHP ${report?.kpis?.outstanding || 0}`,
-          delta: (report?.kpis?.outstandingRate?.toFixed(2))! + '%',
-          isUp: true
+          label: 'Total Collected',
+          value: `PHP ${formatCompactNumber(kpis.totalCollected ?? 0)}`,
+          delta: `${kpis.collectedDelta ?? 0}`,
+          isUp: (kpis.collectedDelta ?? 0) > -1 ? true : false
         },
         {
-          label: 'Account Collection',
-          value: `${report?.kpis?.accounts || 0}`,
-          delta: (report?.kpis?.averageCollectionPerAccount?.toFixed(2))! + '%',
-          isUp: true
+          label: 'Outstanding Balance',
+          value: `${formatCompactNumber(kpis.outstandingBalance ?? 0)}`,
+          delta: `${(100 - kpis.collectionRatePct).toFixed(1)}% uncollected`,
+          isUp: false
+        },
+        {
+          label: 'Collection Rate',
+          value: `${kpis.collectionRatePct.toFixed(2)}%`,
+          delta: `${kpis.collectionRateDeltaPts ?? 0}`,
+          isUp: (kpis.collectionRateDeltaPts ?? -1) > 0 ? true : false
         }
       ],
-      subtitle: 'Generate by system',
+      subtitle: 'Generated by WMS App',
       description:
         'This report summarizes water billing activity across active accounts, covering consumption volume, billed charges, collected payments, outstanding balances, and overdue trends for the reporting period to support revenue tracking and collection follow-ups.'
     } as ReportData

@@ -11,10 +11,10 @@ export default function Layout(
   }>
 ) {
   const { Sidebar, Header, children } = props
-  const navigate = useNavigate();
-  const [search, _] = useSearchParams();
+  const navigate = useNavigate()
+  const [search, _] = useSearchParams()
   const isRef = search.get('ref')
-  
+
   return (
     <SidebarProvider>
       {Sidebar}

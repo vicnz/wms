@@ -77,7 +77,7 @@ export const loader = async ({ params, request }) => {
       account: account
     }
   } catch (error) {
-    Logger.Error("Failed to fetch payment details", error instanceof Error ? error.message : error)
+    Logger.Error('Failed to fetch payment details', error instanceof Error ? error.message : error)
     return {
       bill: undefined,
       payment: undefined,
@@ -129,7 +129,7 @@ export default function PaymentDetails() {
 
     try {
       const client = pb.getInstance()
-      await client.collection('payments').create({
+      const result = await client.collection('payments').create({
         bill: bill?.id!,
         date: values.date,
         amount: values.amount,
@@ -137,9 +137,16 @@ export default function PaymentDetails() {
         method: values?.method,
         transaction_ref: values?.transaction?.trim()
       })
-      // await client.collection('receipts').create({
-      //   payor: account?.expand?.
-      // })
+      await client.collection('receipts').create({
+        payor: (account?.expand as any)?.user?.name || account?.account_no,
+        subtotal: values.amount,
+        account: account?.id,
+        payments: [result.id],
+        bills: [result.bill],
+        method: result.method,
+        transaction_ref: result.transaction_ref,
+        remarks: result.remarks
+      })
       navigate('/billings')
     } catch (error) {
       console.log(error)
