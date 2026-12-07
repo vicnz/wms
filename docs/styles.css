@@ -1,0 +1,11 @@
+/* Custom subtle enhancements alongside Tailwind CDN */
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Subtle dot pattern for image placeholder areas */
+.placeholder-grid {
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 16px 16px;
+}
