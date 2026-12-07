@@ -6,3 +6,4 @@ out
 *.log*
 .env
 /database/pb_data/
+/logs
