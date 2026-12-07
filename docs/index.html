@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WMS — Desktop Water Billing & Collection System</title>
+  <link rel="shortcut icon" href="./assets/favicon.ico" type="image/x-icon">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo + Name -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <!-- LOGO PLACEHOLDER: Replace the div below with <img src="assets/logo.png" alt="Logo" class="h-8 w-8"> -->
+        <div class="h-9 w-9 rounded-lg bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-600  group-hover:text-white transition-colors">
+          <img src="./assets/logo.png" alt="page-log" class="size-8 object-contain"/>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">WMS</span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+        <a href="#features" class="hover:text-brand-600 transition-colors">Features</a>
+        <a href="#preview" class="hover:text-brand-600 transition-colors">Interface</a>
+        <a href="#download" class="hover:text-brand-600 transition-colors">Download</a>
+      </nav>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-3">
+        <a href="#download" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 transition-colors shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Get Desktop App</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative bg-gradient-to-b from-slate-50 to-white border-b border-slate-200 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 py-16 md:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Column: Copy & CTA -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span id="app-version">Windows Desktop Application • 0.0</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
+            Smart Water Billing &amp; Collection Management for Desktop
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+            Streamline consumer billing monitoring, track outstanding balances and daily collections, and generate clean printable reports—built for speed, accuracy, and offline reliability.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#download" id="hero-download-btn" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition-all shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download Installer (.exe)</span>
+            </a>
+            <a href="#preview" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-500"></i>
+              <span>View Screenshots</span>
+            </a>
+          </div>
+
+          <div class="pt-2 flex items-center gap-6 text-xs text-slate-500">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              Windows 10 &amp; 11 (64-bit)
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              Local Backup &amp; Restore
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Desktop App Window Placeholder -->
+        <div class="lg:col-span-6">
+          <div class="rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+            <!-- Mock Desktop Window Title Bar -->
+            <div class="h-9 bg-slate-100 border-b border-slate-200 px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
+                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
+                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
+              </div>
+              <span class="text-xs font-medium text-slate-500">WMS — Dashboard</span>
+              <div class="w-10"></div>
+            </div>
+
+            <!-- IMAGE PLACEHOLDER #1: Main Desktop Screenshot -->
+            <!-- Replace this entire placeholder div with: <img src="assets/dashboard-preview.png" alt="Hydro Manager Dashboard" class="w-full h-auto block" /> -->
+            <div class="aspect-[16/10] bg-slate-50 flex flex-col items-center justify-center text-center  m-4 rounded-lg">
+              <!-- <div class="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
+                <i data-lucide="image" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">Main Desktop App Screenshot Placeholder</p>
+              <p class="text-xs text-slate-500 mt-1 max-w-xs">
+                Recommended size: 1280 × 800 px (PNG/WebP). Replace this box with your dashboard screenshot.
+              </p> -->
+              <img src="./assets/main-preview.png" alt="preview-image" class="aspect-[16/10] object-fit"/>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Section -->
+  <section id="features" class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="max-w-2xl mb-14">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Core Capabilities</h2>
+        <p class="text-slate-600 mt-3 text-base">
+          Purpose-built tools to simplify daily water utility operations, minimize billing errors, and keep financial records organized.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Feature 1: Bills Monitoring -->
+        <div class="p-6 rounded-xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-md transition-all">
+          <div class="w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-5">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Bills Monitoring</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            Monitor consumer meter readings, cubic meter consumption, due dates, and billing statuses across every billing cycle in a fast, searchable table.
+          </p>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              Automated consumption &amp; tier computation
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              Paid, unpaid, and overdue status filters
+            </li>
+          </ul>
+        </div>
+
+        <!-- Feature 2: Balances & Collection Tracking -->
+        <div class="p-6 rounded-xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-md transition-all">
+          <div class="w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-5">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Balances &amp; Collection Tracking</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            Record walk-in payments instantly, track partial settlements, carry over arrears automatically, and monitor real-time collection efficiency.
+          </p>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              Consumer ledger &amp; running balance history
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              Daily &amp; monthly collection KPI summaries
+            </li>
+          </ul>
+        </div>
+
+        <!-- Feature 3: Reports Generation -->
+        <div class="p-6 rounded-xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-md transition-all">
+          <div class="w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-5">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Reports Generation</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            Export clean, print-ready A4 PDF statements and CSV spreadsheets for monthly collections, arrears summaries, and audit reviews in one click.
+          </p>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              Monthly &amp; quarterly financial PDF reports
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-brand-600"></i>
+              One-click CSV export for external accounting
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Module Screenshots Showcase Section -->
+  <section id="preview" class="py-20 bg-slate-50 border-y border-slate-200">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="max-w-2xl mb-12">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Inside the Application</h2>
+        <p class="text-slate-600 mt-3 text-base">
+          Designed with a clean, distraction-free desktop workspace so staff can process bills and generate reports efficiently.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Screenshot Card 1 -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <!-- IMAGE PLACEHOLDER #2 -->
+          <div class="aspect-[16/10] bg-slate-100 border-b border-slate-200 flex flex-col items-center justify-center text-center">
+            <!-- <i data-lucide="image-plus" class="w-7 h-7 text-slate-400 mb-2"></i>
+            <span class="text-xs font-medium text-slate-600">Placeholder: Bills Monitoring Screen</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">800 × 500 px</span> -->
+            <img src="./assets/monitoring.png" alt="monitoring-preview" class="h-full w-full object-cover "/>
+          </div>
+          <div class="p-5">
+            <h4 class="font-semibold text-slate-900 text-sm">Billing Ledger View</h4>
+            <p class="text-xs text-slate-600 mt-1">Filter accounts by zone, billing month, or payment status with instant search.</p>
+          </div>
+        </div>
+
+        <!-- Screenshot Card 2 -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <!-- IMAGE PLACEHOLDER #3 -->
+          <div class="aspect-[16/10] bg-slate-100 border-b border-slate-200 flex flex-col items-center justify-center text-center">
+            <!-- <i data-lucide="image-plus" class="w-7 h-7 text-slate-400 mb-2"></i>
+            <span class="text-xs font-medium text-slate-600">Placeholder: Collection &amp; Balance Modal</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">800 × 500 px</span> -->
+            <img src="./assets/balance.png" alt="balance-preview" class="h-full w-full object-cover "/>
+          </div>
+          <div class="p-5">
+            <h4 class="font-semibold text-slate-900 text-sm">Payment &amp; Balance Tracking</h4>
+            <p class="text-xs text-slate-600 mt-1">Post collections quickly and view remaining consumer balances in real time.</p>
+          </div>
+        </div>
+
+        <!-- Screenshot Card 3 -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <!-- IMAGE PLACEHOLDER #4 -->
+          <div class="aspect-[16/10] bg-slate-100 border-b border-slate-200 flex flex-col items-center justify-center text-center">
+            <!-- <i data-lucide="image-plus" class="w-7 h-7 text-slate-400 mb-2"></i>
+            <span class="text-xs font-medium text-slate-600">Placeholder: Printable A4 PDF Report</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">800 × 500 px</span> -->
+            <img src="./assets/reports.png" alt="reports-preview" class="h-full w-full object-cover "/>
+          </div>
+          <div class="p-5">
+            <h4 class="font-semibold text-slate-900 text-sm">Automated Report Output</h4>
+            <p class="text-xs text-slate-600 mt-1">Generate standardized monthly collection and remittance summaries ready for printing.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Download / CTA Section -->
+  <section id="download" class="py-16 bg-slate-900 text-white">
+    <div class="max-w-4xl mx-auto px-6 text-center space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ready to Modernize Your Water Billing Workflow?</h2>
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+        Download the desktop installer for Windows and start managing consumer accounts, collections, and financial reports locally.
+      </p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="triggerDownloadNotice()" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-brand-600 text-white font-semibold text-sm hover:bg-brand-500 transition-colors cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download Hydro Manager for Windows (64-bit)</span>
+        </button>
+      </div>
+      <p id="download-feedback" class="text-xs text-emerald-400 hidden pt-1">
+        Installer link triggered — replace the download handler in script.js with your GitHub Release .exe URL.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <i data-lucide="droplets" class="w-4 h-4 text-brand-600"></i>
+        <span class="font-semibold text-slate-700">WMS Manager</span>
+        <span>&copy; <span id="current-year"></span>. All rights reserved.</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#features" class="hover:text-slate-800 transition-colors">Features</a>
+        <a href="#preview" class="hover:text-slate-800 transition-colors">Screenshots</a>
+        <a href="mailto:v.adam.gonzales@gmail.com" class="hover:text-slate-800 transition-colors">Contact Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vanilla JS -->
+  <script src="script.js"></script>
+</body>
+</html>
