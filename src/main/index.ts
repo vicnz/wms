@@ -16,6 +16,7 @@ export const DOTENV = dotenv.config({ path: ENV_PATH })
 
 let forceClose = false
 
+log.initialize();
 //error logger
 log.transports.file.resolvePathFn = () => {
   if (app.isPackaged) {
@@ -27,10 +28,12 @@ log.transports.file.resolvePathFn = () => {
 
 log.transports.file.level = 'error'
 log.errorHandler.startCatching()
+
 process.on('uncaughtException', (error) => {
   dialog.showErrorBox('Startup Error', error.stack || error.message)
   log.error('Failed during startup:', error)
 })
+
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
