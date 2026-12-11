@@ -5,7 +5,7 @@
   "description": "WMS or the Water Management Tools is basic water bill and payment management tools to manage and track balances of water wages. Highly useful for district level management such as local water works management etc.",
   "main": "./out/main/index.js",
   "author": "v.adam.gonzales@gmail.com",
-  "homepage": "https://github.com/vicnz",
+  "homepage": "https://vicnz.github.io/wms/",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",

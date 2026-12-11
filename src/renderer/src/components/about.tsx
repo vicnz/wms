@@ -71,7 +71,7 @@ export function AboutDialog(props: PropsWithChildren<{ Element?: ReactNode }>) {
                     className="hover:underline underline-offset-2"
                     target="_blank"
                   >
-                    @vicnz
+                    WMS
                   </a>
                 </TableCell>
               </TableRow>
