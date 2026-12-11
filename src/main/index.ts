@@ -7,6 +7,8 @@ import { registerRoute } from '../lib/electron-router-dom'
 import { setupAutoUpdater } from './auto-updater'
 import log from 'electron-log/main'
 import { startPocketBase, stopPocketBase } from './database-setup'
+import { registerEnvIpcHandlers } from './get-env'
+import { registerBackupDownloadIpc, registerBackupUploadIpc } from './backup'
 
 const ENV_PATH = app.isPackaged
   ? path.join(app.getPath('userData'), 'data', '.env')
@@ -152,6 +154,10 @@ app.whenReady().then(async () => {
     app.quit()
     return
   }
+
+  registerEnvIpcHandlers();
+  registerBackupUploadIpc();
+  registerBackupDownloadIpc()
 
   createWindow()
 

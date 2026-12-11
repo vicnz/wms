@@ -16,6 +16,7 @@ import Invoice, { loader as getInvoice } from './pages/Invoice'
 import Reports, { loader as getReport } from './pages/Reports'
 import PaymentSingle, { loader as getPayment } from './pages/Payment.id'
 import PaymentMultiple, { loader as getPaymentMultiple } from './pages/Payment.Multiple'
+import Settings, { loader as getSettings } from './pages/Settings'
 import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
 import RootErrorBoundary from './components/error-boundary'
@@ -128,6 +129,12 @@ export default function AppRouterManager() {
               path="/reports"
               element={<Reports />}
               loader={getReport}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
+            />
+            <Route
+              path="/settings"
+              element={<Settings />}
+              loader={getSettings}
               hydrateFallbackElement={<UISkeleton type="cards" />}
             />
             <Route path="*" element={<PageNotFound />} />

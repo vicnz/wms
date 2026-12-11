@@ -1,12 +1,34 @@
-import { contextBridge, ipcRenderer, shell } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer, shell } from 'electron';
+import { electronAPI } from '@electron-toolkit/preload';
+
+export interface BackupZipCheckResult {
+  canceled: boolean
+  filePath?: string
+  fileName?: string
+  size?: number
+  entries?: string[]
+  hasDataDb?: boolean
+  hasAuxiliaryDb?: boolean
+  errors: string[]
+  warnings: string[]
+}
 
 // Custom APIs for renderer
 const api = {
   checkForUpdate: () => {
     return ipcRenderer.invoke('check-for-updates')
   },
-  externalLink: (url: string) => shell.openExternal(url)
+  externalLink: (url: string) => shell.openExternal(url),
+  getEnv: (keys: string[]) => ipcRenderer.invoke('env:get', keys) as Promise<Record<string, string | undefined>>,
+  downloadToFile: (payload: { url: string; fileName: string }) =>
+    ipcRenderer.invoke('backups:downloadToFile', payload) as Promise<{
+      saved: boolean
+      filePath?: string
+    }>,
+  pickAndInspectZip: (): Promise<BackupZipCheckResult> =>
+    ipcRenderer.invoke('backups:pickAndInspectZip'),
+  readZipBuffer: (filePath: string): Promise<ArrayBuffer> =>
+    ipcRenderer.invoke('backups:readZipBuffer', filePath),
 }
 
 export type ApiType = typeof api

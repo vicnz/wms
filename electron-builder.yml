@@ -20,6 +20,7 @@ extraResources:
     to: data/pb_hooks
   - from: database/pb_public
     to: data/pb_public
+
 win:
   executableName: WMS
 nsis:

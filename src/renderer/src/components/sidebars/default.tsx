@@ -15,19 +15,18 @@ import { cn } from 'cn'
 import {
   ChartPieIcon,
   CoinsIcon,
-  DatabaseBackup,
   GaugeIcon,
   InfoIcon,
   LineChartIcon,
   LogOutIcon,
   ReceiptIcon,
+  SettingsIcon,
   SheetIcon,
   UserIcon,
   UsersIcon
 } from 'lucide-react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { AboutDialog } from '../about'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 const navigation = [
   {
@@ -151,16 +150,19 @@ export function AppSidebar() {
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <SidebarMenuButton>
-                    <DatabaseBackup />
-                    Backup
-                  </SidebarMenuButton>
-                </TooltipTrigger>
-                <TooltipContent>In Development</TooltipContent>
-              </Tooltip>
+            <SidebarMenuItem
+              className={cn(
+                location.pathname.length > 1 && location.pathname.startsWith('/settings')
+                  ? 'bg-primary text-primary-foreground rounded-md'
+                  : ''
+              )}
+            >
+              <SidebarMenuButton asChild >
+                <Link to="/settings">
+                  <SettingsIcon />
+                  Settings
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <AboutDialog>
