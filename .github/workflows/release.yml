@@ -29,7 +29,8 @@ jobs:
         run: npm run build
 
       - name: Package and publish to GitHub Releases
+        env:
+          VITE_POCKETBASE_URL: ${{ secrets.VITE_POCKETBASE_URL }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # run: npx electron-builder --win --publish always
         run: npm run package:win -- --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

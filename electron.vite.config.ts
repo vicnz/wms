@@ -21,7 +21,7 @@ export default defineConfig({
       __APP_NAME__: JSON.stringify(pkg.name),
       __APP_DESCRIPTION__: JSON.stringify(pkg.description),
       __APP_AUTHOR__: JSON.stringify(pkg.author),
-      __APP_HOMEPAGE__: JSON.stringify(pkg.homepage)
+      __APP_HOMEPAGE__: JSON.stringify(pkg.homepage),
     }
   }
 })
