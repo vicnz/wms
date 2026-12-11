@@ -83,13 +83,6 @@ export function registerBackupUploadIpc(): void {
         const warnings: string[] = []
         const fileName = path.basename(filePath)
 
-        // PocketBase backup filenames expect [a-z0-9_-].zip
-        // if (!/^[a-z0-9_-]+\.zip$/.test(fileName)) {
-        //     errors.push(
-        //         `File name "${fileName}" should match [a-z0-9_-].zip (lowercase letters, numbers, "_" or "-").`
-        //     )
-        // }
-
         let entries: string[] = []
         try {
             entries = await inspectZipEntries(filePath)

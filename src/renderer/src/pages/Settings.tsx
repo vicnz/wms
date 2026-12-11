@@ -33,6 +33,7 @@ import { toast } from 'react-toastify'
 import { useDeferredValue, useState } from 'react'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { uploadValidatedBackup } from '@/lib/uploadBackup'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const pocketbaseUrl = import.meta.env.VITE_POCKETBASE_URL!
 
@@ -260,21 +261,21 @@ export default function Settings() {
     if (check.canceled || !check.filePath || !check.fileName) return
 
     if (check.errors.length > 0) {
-      toast.error("Backup validation failed")
-      Logger.Error("Backup Upload Error", check.errors)
+      toast.error('Backup validation failed')
+      Logger.Error('Backup Upload Error', check.errors)
       console.error('Backup validation failed:', check.errors)
       return
     }
-    
+
     if (check.warnings.length > 0) {
-      toast.warn("Backup warnings")
-      Logger.Warn("Backup Upload Error", check.errors)
+      toast.warn('Backup warnings')
+      Logger.Warn('Backup Upload Error', check.errors)
       console.warn('Backup warnings:', check.warnings)
     }
 
     const buffer = await window.api.readZipBuffer(check.filePath)
     await uploadValidatedBackup(buffer, check.fileName)
-    revalidator.revalidate();
+    revalidator.revalidate()
   }
 
   async function checkForUpdates() {
@@ -414,10 +415,15 @@ export default function Settings() {
                       <CollapsibleContent className="border-t px-4 py-3 text-sm text-muted-foreground flex flex-col gap-2">
                         <span>PocketBase snapshot verified. Includes SQLite database</span>
                         <div className="flex items-center gap-2">
-                          <Button size="xs" variant={'outline'}>
-                            <RefreshCwIcon />
-                            Restore
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button size="xs" variant={'outline'} disabled title="TODO">
+                                <RefreshCwIcon />
+                                Restore
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>This feature is still in development</TooltipContent>
+                          </Tooltip>
                           <Button
                             size="xs"
                             variant={'outline'}
