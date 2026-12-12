@@ -33,6 +33,7 @@ import { toast } from 'react-toastify'
 import { useDeferredValue, useState } from 'react'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { uploadValidatedBackup } from '@/lib/uploadBackup'
+import { ModeToggle } from '@/components/usetheme'
 
 const pocketbaseUrl = import.meta.env.VITE_POCKETBASE_URL!
 
@@ -354,6 +355,17 @@ export default function Settings() {
                     <SettingsIcon className="size-5" />
                     <span className="flex-1">Settings</span>
                   </div>
+                  <Item className="px-0">
+                    <ItemContent>
+                      <ItemTitle>App Theme</ItemTitle>
+                      <ItemDescription className="text-xs">
+                        Set to UI theme for better visual view
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <ModeToggle/>
+                    </ItemActions>
+                  </Item>
                   <Item className="px-0">
                     <ItemContent>
                       <ItemTitle>Backup Schedule</ItemTitle>

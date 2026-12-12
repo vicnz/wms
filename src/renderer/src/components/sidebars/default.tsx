@@ -15,14 +15,13 @@ import { cn } from 'cn'
 import {
   ChartPieIcon,
   CoinsIcon,
+  FileTextIcon,
   GaugeIcon,
   InfoIcon,
   LineChartIcon,
   LogOutIcon,
   ReceiptIcon,
-  SettingsIcon,
-  SheetIcon,
-  UserIcon,
+  SettingsIcon, UserIcon,
   UsersIcon
 } from 'lucide-react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
@@ -60,7 +59,7 @@ const navigation = [
   {
     url: '/reports',
     label: 'Reports',
-    icon: SheetIcon
+    icon: FileTextIcon
   },
   {
     separator: true
@@ -98,7 +97,7 @@ export function AppSidebar() {
   }
   return (
     <>
-      <Sidebar variant="inset">
+      <Sidebar variant="inset" className='border-r border-r-accent'>
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -125,7 +124,7 @@ export function AppSidebar() {
             </SidebarMenuItem>
             {navigation.map((item, idx) => {
               if (item?.separator == true) {
-                return <SidebarSeparator key={idx} className="bg-primary" />
+                return <SidebarSeparator key={idx} className="bg-sidebar-border" />
               }
               return (
                 <SidebarMenuItem
@@ -172,9 +171,9 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </AboutDialog>
             </SidebarMenuItem>
-            <SidebarSeparator className="bg-primary" />
+            <SidebarSeparator className="bg-sidebar-border" />
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={() => onSignOut()}>
+              <SidebarMenuButton onClick={() => onSignOut()} className='hover:bg-destructive/20'>
                 <LogOutIcon /> Sign Out
               </SidebarMenuButton>
             </SidebarMenuItem>

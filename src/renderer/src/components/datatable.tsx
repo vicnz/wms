@@ -33,7 +33,7 @@ export function DataTable<TData extends RowData>({ columns, data }: DataTablePro
   })
 
   return (
-    <div className="overflow-hidden rounded-md border bg-white">
+    <div className="overflow-hidden rounded-md border bg-background">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

@@ -19,7 +19,7 @@ export default function Layout(
     <SidebarProvider>
       {Sidebar}
       <SidebarInset>
-        <div className="py-3 px-6 flex items-center gap-1">
+        <div className="py-3 px-6 flex items-center gap-1 border-b border-b-accent bg-sidebar">
           <SidebarTrigger />
           {isRef && (
             <Button size="xs" className="mx-2" variant={'default'} onClick={() => navigate(-1)}>
@@ -28,7 +28,7 @@ export default function Layout(
           )}
           {Header}
         </div>
-        <div className="relative h-full w-full overflow-y-auto">
+        <div className="relative h-full w-full overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
           <div className="absolute inset-0 h-auto w-full">{children}</div>
         </div>
       </SidebarInset>

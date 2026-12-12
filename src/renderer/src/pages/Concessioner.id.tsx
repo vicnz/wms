@@ -173,7 +173,6 @@ export default function ConcessionerItem() {
                   <span>Save</span>
                 </Button>
                 <Button variant={'outline'} className="rounded-lg" onClick={() => navigate(-1)}>
-                  <SaveIcon />
                   <span>Cancel</span>
                 </Button>
               </>

@@ -42,16 +42,16 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
+      <div className="flex w-full max-w-sm flex-col gap-2">
         <div className="flex flex-col gap-2 items-center">
-          <img src={AppIcon} alt="app-icon" className="size-16 object-contain" />
-          <span className="font-black text-primary">WMS</span>
+          <img src={AppIcon} alt="app-icon" className="size-20 object-contain" />
+          <span className="font-black text-2xl">WMS</span>
         </div>
         <div className={'flex flex-col gap-6'}>
           <Card className="shadow-none border-0 bg-transparent">
             <CardHeader className="text-center">
-              <CardTitle className="text-xl font-black">Welcome back</CardTitle>
-              <CardDescription>Login with your registered email and password</CardDescription>
+              <CardTitle className="text-xl font-black">Welcome Back</CardTitle>
+              <CardDescription>Login with the registered email and password</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <Controller
@@ -64,6 +64,7 @@ export default function LoginPage() {
                       {...field}
                       placeholder="johndoe@example.com"
                       aria-invalid={fieldState.invalid}
+                      className='h-12'
                     />
                   </Field>
                 )}
@@ -73,12 +74,6 @@ export default function LoginPage() {
                 name="password"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    {/* <div className="flex items-center">
-                      <FieldLabel htmlFor="password">Password</FieldLabel>
-                      <a href="/" className="ml-auto text-sm underline-offset-4 hover:underline">
-                        Forgot your password?
-                      </a>
-                    </div> */}
                     <FieldLabel>Password</FieldLabel>
                     <Input
                       {...field}
@@ -88,6 +83,7 @@ export default function LoginPage() {
                           form.handleSubmit(onSubmit)()
                         }
                       }}
+                      className='h-12'
                     />
                   </Field>
                 )}
