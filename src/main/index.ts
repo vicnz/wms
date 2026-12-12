@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, dialog } from 'electron'
+import { app, shell, BrowserWindow, dialog, ipcMain } from 'electron'
 import path, { join } from 'path'
 import dotenv from 'dotenv'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
@@ -8,13 +8,17 @@ import { setupAutoUpdater } from './auto-updater'
 import log from 'electron-log/main'
 import { startPocketBase, stopPocketBase } from './database-setup'
 import { registerEnvIpcHandlers } from './get-env'
-import { registerBackupDownloadIpc, registerBackupUploadIpc } from './backup'
+import { registerBackupDownloadIpc, registerBackupUploadIpc, registerRestoreIpc } from './backup'
 
 const ENV_PATH = app.isPackaged
   ? path.join(app.getPath('userData'), 'data', '.env')
   : path.join(process.cwd(), '.env')
 
 export const DOTENV = dotenv.config({ path: ENV_PATH })
+
+const DATA_PATH = !app.isPackaged
+  ? join(process.cwd(), 'database', 'pb_data')
+  : join(app.getPath('userData'), 'data', 'pb_data')
 
 let forceClose = false
 
@@ -157,13 +161,41 @@ app.whenReady().then(async () => {
 
   registerEnvIpcHandlers();
   registerBackupUploadIpc();
-  registerBackupDownloadIpc()
+  registerBackupDownloadIpc();
+  registerRestoreIpc(DATA_PATH);
 
   createWindow()
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+})
+
+ipcMain.handle('app:relaunch', async () => {
+  forceClose = true
+
+  try {
+    await stopPocketBase()
+  } catch (error) {
+    log.error('Error stopping PocketBase before restart:', error)
+  }
+
+  // Wait for Windows file handles and TCP port to release
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+
+  app.releaseSingleInstanceLock()
+  app.relaunch();
+  app.exit(0); // Exits immediately so the relaunched instance takes over cleanly
+});
+
+ipcMain.handle('app:exit', async () => {
+  forceClose = true
+  try {
+    await stopPocketBase()
+  } catch (error) {
+    log.error('Error stopping PocketBase before restart:', error)
+  }
+  app.exit(0);
 })
 
 //end pocketbase

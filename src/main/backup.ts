@@ -4,7 +4,11 @@ import { pipeline } from 'node:stream/promises'
 import { Readable } from 'node:stream'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import fs from 'fs'
+import os from 'os'
 import yauzl from 'yauzl'
+import AdmZip from 'adm-zip'
+import { checkPocketbaseInstance, startPocketBase, stopPocketBase } from './database-setup'
 
 export interface BackupZipCheckResult {
     canceled: boolean
@@ -131,4 +135,73 @@ export function registerBackupUploadIpc(): void {
         const buf = await readFile(filePath)
         return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)
     })
+}
+function moveSyncSafe(src: string, dest: string): void {
+    try {
+        fs.renameSync(src, dest);
+    } catch (err: unknown) {
+        if ((err as NodeJS.ErrnoException)?.code === 'EXDEV') {
+            fs.cpSync(src, dest, { recursive: true, force: true });
+            fs.rmSync(src, { recursive: true, force: true });
+            return;
+        }
+        throw err;
+    }
+}
+export function registerRestoreIpc(pbDataPath: string): void {
+    ipcMain.handle('pb:restore', async (_event, zipArrayBuffer: ArrayBuffer) => {
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-restore-'));
+        const tempZipPath = path.join(tempDir, 'backup.zip');
+        const tempExtractDir = path.join(tempDir, 'extracted');
+        const tempBackupsHold = path.join(tempDir, 'backups_hold');
+
+        try {
+            // 1. Write ArrayBuffer to a temporary .zip file
+            fs.writeFileSync(tempZipPath, Buffer.from(zipArrayBuffer));
+
+            // 2. Extract the zip first before touching pb_data (validates zip integrity)
+            const zip = new AdmZip(tempZipPath);
+            zip.extractAllTo(tempExtractDir, true);
+
+            // 3. Stop PocketBase so SQLite WAL/SHM files are released
+            await stopPocketBase();
+            await new Promise((r) => setTimeout(r, 2000));
+
+            // 4. Preserve existing pb_data/backups folder across drives safely
+            const existingBackupsDir = path.join(pbDataPath, 'backups');
+            if (fs.existsSync(existingBackupsDir)) {
+                moveSyncSafe(existingBackupsDir, tempBackupsHold);
+            }
+
+            // 5. Replace pb_data contents from extracted backup
+            fs.rmSync(pbDataPath, { recursive: true, force: true });
+            fs.mkdirSync(pbDataPath, { recursive: true });
+            fs.cpSync(tempExtractDir, pbDataPath, { recursive: true });
+
+            // Remove any stale -wal or -shm files copied from the archive
+            for (const dbFile of ['data.db', 'auxiliary.db']) {
+                for (const suffix of ['-wal', '-shm']) {
+                    const staleFile = path.join(pbDataPath, `${dbFile}${suffix}`);
+                    if (fs.existsSync(staleFile)) {
+                        fs.rmSync(staleFile, { force: true });
+                    }
+                }
+            }
+
+            // 6. Restore the preserved backups folder across drives safely
+            if (fs.existsSync(tempBackupsHold)) {
+                fs.mkdirSync(path.dirname(existingBackupsDir), { recursive: true });
+                moveSyncSafe(tempBackupsHold, existingBackupsDir);
+            }
+
+            return { success: true };
+        } catch (err: any) {
+            // Attempt to restart PocketBase if restore failed before completion
+            if (!checkPocketbaseInstance()) startPocketBase();
+            return { success: false, error: err?.message || 'Restore failed' };
+        } finally {
+            // Clean up temporary files
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        }
+    });
 }

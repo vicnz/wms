@@ -29,6 +29,10 @@ const api = {
     ipcRenderer.invoke('backups:pickAndInspectZip'),
   readZipBuffer: (filePath: string): Promise<ArrayBuffer> =>
     ipcRenderer.invoke('backups:readZipBuffer', filePath),
+  restorePocketBase: (zipBuffer: ArrayBuffer) =>
+    ipcRenderer.invoke('pb:restore', zipBuffer),
+  relaunchApp: () => ipcRenderer.invoke('app:relaunch'),
+  exitApp: () => ipcRenderer.invoke('app:exit')
 }
 
 export type ApiType = typeof api

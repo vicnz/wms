@@ -17,6 +17,9 @@ const DATA_PATH = !app.isPackaged
 
 let pocketbase: ChildProcess | undefined
 
+export function checkPocketbaseInstance() {
+  return pocketbase !== undefined;
+}
 function createInitialSuperuser(binaryPath: string, dataDir: string): void {
   if (fs.existsSync(join(dataDir, 'data.db'))) return
 

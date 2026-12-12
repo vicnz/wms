@@ -33,7 +33,6 @@ import { toast } from 'react-toastify'
 import { useDeferredValue, useState } from 'react'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { uploadValidatedBackup } from '@/lib/uploadBackup'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const pocketbaseUrl = import.meta.env.VITE_POCKETBASE_URL!
 
@@ -278,6 +277,45 @@ export default function Settings() {
     revalidator.revalidate()
   }
 
+  async function restoreBackup(key: string) {
+    const confirmed = await confirm({
+      title: 'Restore',
+      description: `This backup "${key}" will replace the data of the database. For precautionary measures, it is recommended to download first the backup. You'll need to relaunch the app after the operation.`,
+      actionText: 'Restore'
+    })
+
+    if (confirmed !== true) {
+      return
+    }
+
+    try {
+      const client = db.getSuperuserInstance()
+      const token = await client.files.getToken()
+      const url = client.backups.getDownloadURL(token, key)
+
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`Failed to download backup: ${response.statusText}`)
+      }
+      const arrayBuffer = await response.arrayBuffer()
+
+      // 1. Stop PB, extract zip, and replace pb_data in main process
+      const result = await window.api.restorePocketBase(arrayBuffer)
+      if (!result.success) {
+        throw new Error(result.error)
+      }
+
+      client.authStore.clear()
+      localStorage.clear()
+      sessionStorage.clear()
+
+      await window.api.exitApp()
+    } catch (error) {
+      console.log(error)
+      Logger.Error('Restore Error', error)
+    }
+  }
+
   async function checkForUpdates() {
     try {
       const result = await window.api.checkForUpdate()
@@ -415,15 +453,14 @@ export default function Settings() {
                       <CollapsibleContent className="border-t px-4 py-3 text-sm text-muted-foreground flex flex-col gap-2">
                         <span>PocketBase snapshot verified. Includes SQLite database</span>
                         <div className="flex items-center gap-2">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button size="xs" variant={'outline'} disabled title="TODO">
-                                <RefreshCwIcon />
-                                Restore
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>This feature is still in development</TooltipContent>
-                          </Tooltip>
+                          <Button
+                            size="xs"
+                            variant={'outline'}
+                            onClick={() => restoreBackup(item.key)}
+                          >
+                            <RefreshCwIcon />
+                            Restore
+                          </Button>
                           <Button
                             size="xs"
                             variant={'outline'}
@@ -445,6 +482,9 @@ export default function Settings() {
                     </Collapsible>
                   ))}
                 </section>
+                <div className="py-16 grid place-items-center">
+                  <span className="text-muted-foreground text-xs">v{__APP_VERSION__}</span>
+                </div>
               </div>
             </div>
           </Layout>
