@@ -7,3 +7,4 @@ out
 .env
 /database/pb_data/
 /logs
+/tooling
