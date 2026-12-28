@@ -15,7 +15,7 @@ import {
 import { PageBreadcrumb } from '@/components/breadcrumb'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { redirect, useLoaderData, useRevalidator } from 'react-router-dom'
+import { redirect, useLoaderData, useNavigate, useRevalidator } from 'react-router-dom'
 import db, { fetchOnce } from '@lib/db'
 import { formatBytes, isEmpty, Logger } from '@lib/utils'
 import { Empty, EmptyContent } from '@/components/ui/empty'
@@ -30,10 +30,27 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { toast } from 'react-toastify'
-import { useDeferredValue, useState } from 'react'
+import { PropsWithChildren, useDeferredValue, useState } from 'react'
 import { useAlertDialog } from '@/hooks/use-alert-dialog'
 import { uploadValidatedBackup } from '@/lib/uploadBackup'
 import { ModeToggle } from '@/components/usetheme'
+import { AuthRecord } from 'pocketbase'
+import { CollectionRecords } from '@lib/db.types'
+import Avatar from 'boring-avatars'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from '@/components/ui/dialog'
+import z from 'zod'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { PasswordInput } from '@/components/ui/PasswordInput'
 
 const pocketbaseUrl = import.meta.env.VITE_POCKETBASE_URL!
 
@@ -46,6 +63,7 @@ export async function loader({ request }): Promise<
         modified: string
       }> | null
       settings: Record<string, any> | null
+      user: AuthRecord | null
     }
   | null
   | undefined
@@ -66,6 +84,7 @@ export async function loader({ request }): Promise<
 
   try {
     const client = db.getSuperuserInstance()
+    const clientOnly = db.getInstance()
     await client
       .collection('_superusers')
       .authWithPassword(credentials.user!, credentials.passphrase!)
@@ -91,7 +110,8 @@ export async function loader({ request }): Promise<
 
     return {
       settings,
-      backups
+      backups,
+      user: clientOnly.authStore.record
     }
   } catch (error) {
     console.log(error)
@@ -120,6 +140,7 @@ export default function Settings() {
   const revalidator = useRevalidator()
   const { AlertDialogComponent, prompt, confirm } = useAlertDialog()
   const data = useLoaderData<typeof loader>()
+  const userDetails = data?.user as CollectionRecords['users'] | null
 
   const settings = data?.settings as Record<string, any>
   const schedule = isEmpty(settings['backups']?.cron)
@@ -350,6 +371,22 @@ export default function Settings() {
           >
             <div className="px-6 py-4 space-y-2">
               <div className="md:max-w-[65%] sm:max-w-[80%] mx-auto space-y-1">
+                <section className="flex flex-col items-center gap-2 pt-5 pb-12">
+                  {userDetails && (
+                    <>
+                      <Avatar name={userDetails.name} variant="beam" size={50} />
+                      <div className="flex flex-col items-center">
+                        <span className="font-semibold">{userDetails.name}</span>
+                        <span className="text-xs text-muted-foreground">{userDetails.email}</span>
+                        <UpdatePassword>
+                          <Button className="mt-2" size="xs" variant={'outline'}>
+                            Change Password
+                          </Button>
+                        </UpdatePassword>
+                      </div>
+                    </>
+                  )}
+                </section>
                 <section className="mb-6">
                   <div className="text-bold flex items-center gap-1.5">
                     <SettingsIcon className="size-5" />
@@ -363,7 +400,7 @@ export default function Settings() {
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
-                      <ModeToggle/>
+                      <ModeToggle />
                     </ItemActions>
                   </Item>
                   <Item className="px-0">
@@ -503,5 +540,124 @@ export default function Settings() {
         </div>
       </ProtectedRoute>
     </>
+  )
+}
+
+const formSchema = z
+  .object({
+    oldPassword: z.string().min(6),
+    newPassword: z.string().min(6),
+    confirmPassword: z.string().min(6)
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword']
+  })
+
+function UpdatePassword(props: PropsWithChildren<any>) {
+  const navigate = useNavigate()
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      oldPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    }
+  })
+
+  const [open, setOpen] = useState(false)
+
+  async function handleSave(values: z.infer<typeof formSchema>) {
+    const client = db.getInstance()
+    if (!client.authStore.isValid) return
+
+    try {
+      await client.collection('users').update(client.authStore.record?.id!, {
+        oldPassword: values.oldPassword?.trim(),
+        password: values.newPassword?.trim(),
+        passwordConfirm: values.confirmPassword?.trim()
+      })
+
+      client.authStore.clear()
+      navigate('/', {
+        replace: true
+      })
+    } catch (error) {
+      console.log(error)
+      ;(Logger.Error('Failed to update password', error), toast.error('An Error occurred'))
+      return
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(val) => {
+        if (val == false) {
+          form.reset()
+        }
+        setOpen(val)
+      }}
+    >
+      <DialogTrigger asChild>{props.children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Update Password</DialogTitle>
+          <DialogDescription className="text-sm">
+            Updating the currently logged in user's password.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <Controller
+            control={form.control}
+            name="oldPassword"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Old Password</FieldLabel>
+                <PasswordInput {...field} aria-invalid={fieldState.invalid} />
+              </Field>
+            )}
+          />
+          <Separator />
+          <Controller
+            control={form.control}
+            name="newPassword"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>New Password</FieldLabel>
+                <PasswordInput
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Minimum of 6 characters"
+                />
+              </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="confirmPassword"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Confirm Password</FieldLabel>
+                <PasswordInput
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Minimum of 6 characters"
+                />
+              </Field>
+            )}
+          />
+          <div className="text-xs text-muted-foreground">
+            You will be signed out automatically and will be required to login using the new
+            credentials
+          </div>
+        </div>
+        <DialogFooter>
+          <Button className="w-full" onClick={() => form.handleSubmit(handleSave)()}>
+            Update Password
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
