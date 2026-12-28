@@ -6,15 +6,63 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import z from 'zod'
-import { useNavigate } from 'react-router-dom'
+import { redirect, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import AppIcon from '@/assets/icon.png'
 import logger from 'electron-log/renderer.js'
+import { PasswordInput } from '@/components/ui/PasswordInput'
+import db, { fetchOnce } from '@lib/db'
+
+const pocketbaseUrl = import.meta.env.VITE_POCKETBASE_URL!
 
 const credentials = z.object({
   email: z.email(),
   password: z.string().min(5)
 })
+
+export async function loader({ request }) {
+  const env = await window.api.getEnv([
+    'MAIN_VITE_POCKETBASE_SUPERUSER_EMAIL',
+    'MAIN_VITE_POCKETBASE_SUPERUSER_PASSWORD'
+  ])
+
+  if (!env || !pocketbaseUrl) {
+    redirect('/not-found')
+  }
+
+  const credentials = {
+    user: env['MAIN_VITE_POCKETBASE_SUPERUSER_EMAIL'],
+    passphrase: env['MAIN_VITE_POCKETBASE_SUPERUSER_PASSWORD']
+  }
+
+  try {
+    const client = db.getSuperuserInstance()
+    await client
+      .collection('_superusers')
+      .authWithPassword(credentials.user!, credentials.passphrase!, {
+        requestKey: 'authenticate',
+        signal: request.signal
+      })
+
+    const userList = await fetchOnce('fetch:userlist', () =>
+      client.collection('users').getFullList({
+        requestKey: 'fetch:userlist',
+        signal: request.signal
+      })
+    )
+
+    console.log(userList);
+    if (userList && userList.length < 1) {
+      //register a user
+      return redirect('/register')
+    }
+    return null
+  } catch (error) {
+    console.log(error)
+    redirect('/page-not-found')
+    return undefined
+  }
+}
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -64,7 +112,7 @@ export default function LoginPage() {
                       {...field}
                       placeholder="johndoe@example.com"
                       aria-invalid={fieldState.invalid}
-                      className='h-12'
+                      className="h-12"
                     />
                   </Field>
                 )}
@@ -75,15 +123,15 @@ export default function LoginPage() {
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel>Password</FieldLabel>
-                    <Input
+                    <PasswordInput
                       {...field}
-                      type="password"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           form.handleSubmit(onSubmit)()
                         }
                       }}
-                      className='h-12'
+                      className="h-12"
+                      aria-invalid={fieldState.invalid}
                     />
                   </Field>
                 )}
@@ -96,10 +144,7 @@ export default function LoginPage() {
               </Field>
             </CardContent>
           </Card>
-          {/* <FieldDescription className="px-6 text-center">
-            By clicking continue, you agree to our <a href="#">Terms of Service</a> and{' '}
-            <a href="#">Privacy Policy</a>.
-          </FieldDescription> */}
+      
         </div>
       </div>
     </div>

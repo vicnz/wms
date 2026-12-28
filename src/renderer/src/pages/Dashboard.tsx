@@ -39,6 +39,8 @@ const yearSchema = z
   })
 
 export async function loader({ request }) {
+
+  
   const url = new URL(request.url)
   const year = url.searchParams.get('year')
 

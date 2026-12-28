@@ -28,6 +28,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, React.ComponentProps<'i
           size="icon"
           disabled={disabled}
           aria-label="Hold to show password"
+          tabIndex={-1}
           onPointerDown={(e) => {
             // Only trigger on primary mouse button or touch/pen
             if (e.button !== 0 && e.pointerType === 'mouse') return

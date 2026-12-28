@@ -1,6 +1,6 @@
 import { Route } from 'react-router-dom'
 //routes
-import LoginPage from './pages/Login'
+import LoginPage, { loader as getLoginLoader } from './pages/Login'
 import Dashboard, { loader as getDashboard } from './pages/Dashboard'
 import Accounts, { loader as getAccounts } from './pages/Accounts'
 import AccountSingle, { loader as getAccount } from './pages/Accounts.id'
@@ -16,6 +16,7 @@ import Invoice, { loader as getInvoice } from './pages/Invoice'
 import Reports, { loader as getReport } from './pages/Reports'
 import PaymentSingle, { loader as getPayment } from './pages/Payment.id'
 import PaymentMultiple, { loader as getPaymentMultiple } from './pages/Payment.Multiple'
+import RegisterUser, { registerAction } from './pages/RegisterUser'
 import Settings, { loader as getSettings } from './pages/Settings'
 import PageNotFound from './pages/not-found'
 import { Router } from '@lib/electron-router-dom'
@@ -46,7 +47,13 @@ export default function AppRouterManager() {
               loader={getDashboard}
               hydrateFallbackElement={<UISkeleton type="table" />}
             />
-            <Route path="/auth/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterUser />} action={registerAction} />
+            <Route
+              path="/auth/login"
+              element={<LoginPage />}
+              loader={getLoginLoader}
+              hydrateFallbackElement={<UISkeleton type="cards" />}
+            />
             <Route
               path="/accounts"
               element={<Accounts />}
